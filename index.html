@@ -130,17 +130,15 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   margin-left: 2px;
 }
 
-.workday-box {
-  background: #f3f4f6;
+.capture-btn {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
   border-radius: 12px;
-  padding: 8px 14px;
-  text-align: right;
-}
-
-.workday-val {
-  font-size: 18px;
+  padding: 11px 14px;
+  font-size: 14px;
   font-weight: 800;
-  color: #111827;
+  white-space: nowrap;
 }
 
 .sync-bar {
@@ -561,10 +559,7 @@ textarea { resize: none; line-height: 1.5; }
           <div class="summary-label">이번 달 총합</div>
           <div class="summary-total"><strong id="summary-total-rooms">0</strong><span>개</span></div>
         </div>
-        <div class="workday-box">
-          <div class="summary-label">근무일수</div>
-          <div id="summary-work-days" class="workday-val">0일</div>
-        </div>
+        <button id="btn-capture-calendar" class="capture-btn" type="button">📸 달력 캡처</button>
       </div>
 
       <div id="summary-price-row" class="price-row hidden">
@@ -706,6 +701,15 @@ const CONFIG = {
   QUICK_BUTTONS: [1, 2, 3, 4, 5],
   WEEKDAYS: ["일", "월", "화", "수", "목", "금", "토"],
   TOAST_MS: 2200,
+  CAPTURE: {
+    WIDTH: 900,
+    PADDING: 44,
+    HEADER_H: 112,
+    PRICE_H: 36,
+    WEEKDAY_H: 50,
+    CELL_H: 116,
+    FONT_FAMILY: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif'
+  },
   INITIAL_DATA: {
     "2026-12-01": 1, "2026-12-03": 3, "2026-12-04": 1,
     "2026-12-05": 2, "2026-12-06": 2, "2026-12-07": 3,
@@ -913,20 +917,164 @@ async function copyText(text, msg) {
 function getMonthStats(y, m) {
   const days = new Date(y, m, 0).getDate();
   let total = 0;
-  let workDays = 0;
   const list = [];
   for (let d = 1; d <= days; d++) {
     const c = Number(state.records[dateKey(y, m, d)] || 0);
     if (c > 0) {
       total += c;
-      workDays++;
       list.push({ day: d, count: c });
     }
   }
-  return { total, workDays, list };
+  return { total, list };
 }
 
-// 7. 렌더링
+// 7. 달력 고화질 이미지 캡처 (공유 / 다운로드)
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function captureCalendarImage() {
+  try {
+    const y = state.viewYear;
+    const m = state.viewMonth;
+    const { total } = getMonthStats(y, m);
+    const firstDay = new Date(y, m - 1, 1).getDay();
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const rows = Math.ceil((firstDay + daysInMonth) / 7);
+
+    const C = CONFIG.CAPTURE;
+    const hasPrice = state.unitPrice > 0;
+    const innerW = C.WIDTH - C.PADDING * 2;
+    const colW = innerW / 7;
+    const headerTotalH = C.HEADER_H + (hasPrice ? C.PRICE_H : 0);
+    const totalH = C.PADDING * 2 + headerTotalH + C.WEEKDAY_H + rows * C.CELL_H + 12;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = C.WIDTH;
+    canvas.height = totalH;
+    const ctx = canvas.getContext("2d");
+
+    // 배경
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 상단 제목 & 총합
+    const topY = C.PADDING;
+    ctx.fillStyle = "#111827";
+    ctx.font = `900 42px ${C.FONT_FAMILY}`;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(`${y}년 ${m}월`, C.PADDING, topY + 42);
+
+    ctx.fillStyle = "#6b7280";
+    ctx.font = `700 22px ${C.FONT_FAMILY}`;
+    ctx.textAlign = "right";
+    ctx.fillText("이번 달 총합", C.WIDTH - C.PADDING, topY + 18);
+
+    ctx.fillStyle = "#1e3a8a";
+    ctx.font = `900 44px ${C.FONT_FAMILY}`;
+    ctx.fillText(`${total.toLocaleString("ko-KR")}개`, C.WIDTH - C.PADDING, topY + 62);
+
+    if (hasPrice) {
+      ctx.fillStyle = "#059669";
+      ctx.font = `800 24px ${C.FONT_FAMILY}`;
+      ctx.fillText(`예상 정산금 ${(total * state.unitPrice).toLocaleString("ko-KR")}원`, C.WIDTH - C.PADDING, topY + 104);
+    }
+
+    // 구분선
+    const weekY = topY + headerTotalH;
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(C.PADDING, weekY);
+    ctx.lineTo(C.WIDTH - C.PADDING, weekY);
+    ctx.stroke();
+
+    // 요일 헤더
+    ctx.font = `800 24px ${C.FONT_FAMILY}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    CONFIG.WEEKDAYS.forEach((w, idx) => {
+      ctx.fillStyle = idx === 0 ? "#ef4444" : idx === 6 ? "#2563eb" : "#374151";
+      ctx.fillText(w, C.PADDING + colW * idx + colW / 2, weekY + C.WEEKDAY_H / 2);
+    });
+
+    const gridTopY = weekY + C.WEEKDAY_H;
+    ctx.strokeStyle = "#e5e7eb";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(C.PADDING, gridTopY);
+    ctx.lineTo(C.WIDTH - C.PADDING, gridTopY);
+    ctx.stroke();
+
+    // 달력 셀
+    for (let d = 1; d <= daysInMonth; d++) {
+      const slot = firstDay + d - 1;
+      const r = Math.floor(slot / 7);
+      const c = slot % 7;
+      const cellX = C.PADDING + c * colW;
+      const cellY = gridTopY + r * C.CELL_H;
+
+      // 셀 하단 옅은 구분선
+      ctx.strokeStyle = "#f3f4f6";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cellX + 4, cellY + C.CELL_H);
+      ctx.lineTo(cellX + colW - 4, cellY + C.CELL_H);
+      ctx.stroke();
+
+      // 날짜 숫자
+      ctx.fillStyle = c === 0 ? "#ef4444" : c === 6 ? "#2563eb" : "#1f2937";
+      ctx.font = `800 26px ${C.FONT_FAMILY}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillText(String(d), cellX + 14, cellY + 14);
+
+      // 방 개수 배지
+      const count = Number(state.records[dateKey(y, m, d)] || 0);
+      if (count > 0) {
+        const badgeY = cellY + 56;
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(cellX + 14, badgeY, 6, 34);
+
+        ctx.fillStyle = "#111827";
+        ctx.font = `800 26px ${C.FONT_FAMILY}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(`${count}개`, cellX + 28, badgeY + 18);
+      }
+    }
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("이미지 생성 실패");
+
+    const filename = `${y}년_${m}월_방개수_달력.png`;
+    const file = new File([blob], filename, { type: "image/png" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], title: `${y}년 ${m}월 방 개수 달력` });
+        return;
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === "AbortError") return;
+      }
+    }
+
+    downloadBlob(blob, filename);
+    showToast("달력 이미지가 저장되었습니다!");
+  } catch (e) {
+    showToast("캡처 중 오류가 발생했습니다. 다시 시도해 주세요.");
+  }
+}
+
+// 8. 렌더링
 function renderAll() {
   renderSummary();
   renderCalendar();
@@ -935,9 +1083,8 @@ function renderAll() {
 
 function renderSummary() {
   document.getElementById("header-month-title").textContent = `${state.viewYear}년 ${state.viewMonth}월`;
-  const { total, workDays } = getMonthStats(state.viewYear, state.viewMonth);
+  const { total } = getMonthStats(state.viewYear, state.viewMonth);
   document.getElementById("summary-total-rooms").textContent = total.toLocaleString("ko-KR");
-  document.getElementById("summary-work-days").textContent = `${workDays}일`;
 
   const row = document.getElementById("summary-price-row");
   if (state.unitPrice > 0) {
@@ -1050,7 +1197,7 @@ function renderInputPanel() {
   });
 }
 
-// 8. 오터치 방지 확인 후 변경 + 시트 자동 전송
+// 9. 오터치 방지 확인 후 변경 + 시트 자동 전송
 function applyCount(key, count) {
   const safe = Math.max(0, Math.floor(count));
   if (safe === 0) delete state.records[key];
@@ -1104,7 +1251,7 @@ function requestChangeCount(key, nextCount) {
   }
 }
 
-// 9. 확인 모달 제어
+// 10. 확인 모달 제어
 function openConfirm(icon, title, msg, okText, okClass, onOk) {
   document.getElementById("confirm-icon").textContent = icon;
   document.getElementById("confirm-title").textContent = title;
@@ -1121,7 +1268,7 @@ function closeConfirm() {
   document.getElementById("modal-confirm").classList.add("hidden");
 }
 
-// 10. 카톡 보고 생성
+// 11. 카톡 보고 생성
 function generateReport() {
   const { total, list } = getMonthStats(state.viewYear, state.viewMonth);
   const priceLine = state.unitPrice > 0 ? `\n예상 정산금: ${(total * state.unitPrice).toLocaleString("ko-KR")}원` : "";
@@ -1145,8 +1292,9 @@ function updateReportUI() {
   document.getElementById("report-preview-text").value = generateReport();
 }
 
-// 11. 이벤트 연결
+// 12. 이벤트 연결
 function bindEvents() {
+  document.getElementById("btn-capture-calendar").addEventListener("click", captureCalendarImage);
   document.getElementById("btn-manual-sync").addEventListener("click", () => syncWithSheet(true));
 
   window.addEventListener("online", () => {
@@ -1319,7 +1467,7 @@ function bindEvents() {
   });
 }
 
-// 12. 실행
+// 13. 실행
 loadDataLocal();
 bindEvents();
 renderAll();
