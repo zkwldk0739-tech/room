@@ -1123,18 +1123,18 @@ function closeConfirm() {
 
 // 10. 카톡 보고 생성
 function generateReport() {
-  const { total, workDays, list } = getMonthStats(state.viewYear, state.viewMonth);
+  const { total, list } = getMonthStats(state.viewYear, state.viewMonth);
   const priceLine = state.unitPrice > 0 ? `\n예상 정산금: ${(total * state.unitPrice).toLocaleString("ko-KR")}원` : "";
 
   if (state.reportMode === "simple") {
-    return `${state.viewMonth}월 총 ${total}개 (${workDays}일 근무)${priceLine}`;
+    return `${state.viewMonth}월 총 ${total}개${priceLine}`;
   }
 
   const lines = [`[${state.viewMonth}월 방 개수 정리]`];
   if (list.length === 0) lines.push("기록된 내역이 없습니다.");
   else list.forEach((item) => lines.push(`${state.viewMonth}/${item.day}: ${item.count}개`));
   lines.push("────────");
-  lines.push(`총 합계: ${total}개 (${workDays}일)`);
+  lines.push(`총 합계: ${total}개`);
   if (state.unitPrice > 0) lines.push(`예상 정산금: ${(total * state.unitPrice).toLocaleString("ko-KR")}원`);
   return lines.join("\n");
 }
