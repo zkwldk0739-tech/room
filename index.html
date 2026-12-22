@@ -585,7 +585,7 @@ textarea { resize: none; line-height: 1.5; }
 
 .toast.show { opacity: 1; }
 
-/* 6. 휴대폰 한 화면에 세로로 다 들어오게 여백 줄임 (남는 높이는 달력이 채움) */
+/* 6. 휴대폰 한 화면에 세로로 다 들어오게 여백 줄임 (달력 바로 밑에 입력 칸이 붙음) */
 .app { min-height: 100dvh; }
 header { padding: 5px 12px; }
 .icon-btn { height: 34px; }
@@ -600,15 +600,15 @@ header { padding: 5px 12px; }
 .sync-bar.ok { display: none; }
 .price-row { margin-top: 4px; padding-top: 4px; }
 
-main { padding: 4px 8px 2px; display: flex; flex-direction: column; }
+main { padding: 3px 8px 0; flex: none; }
 .weekdays { padding-bottom: 3px; }
-.calendar-grid { flex: 1; gap: 1px 2px; padding-top: 2px; grid-auto-rows: auto; align-content: stretch; }
+.calendar-grid { gap: 0 2px; padding-top: 1px; }
 .day-cell { min-height: 42px; padding: 1px; }
 .day-num { height: 21px; margin-bottom: 1px; }
 .room-badge { font-size: 13px; line-height: 1.1; }
 .room-badge.fee { font-size: 12px; letter-spacing: -0.8px; padding-left: 2px; margin-top: 1px; }
 
-.input-panel { padding: 5px 10px 6px; }
+.input-panel { padding: 3px 10px 4px; border-top-width: 1px; }
 .selected-info { margin-bottom: 4px; }
 .btn-reset-open { padding: 6px 12px; }
 .item-box { padding: 6px 8px; margin-bottom: 5px; border-radius: 12px; }
@@ -616,6 +616,12 @@ main { padding: 4px 8px 2px; display: flex; flex-direction: column; }
 .status-badge { padding: 2px 10px; }
 .quick-row { gap: 6px; margin: 5px 0 0; }
 .quick-btn { font-size: 16px; padding: 0; height: 40px; border-radius: 12px; }
+.quick-btn, .sub-btn, .fee-edit, .btn-done {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
 .sub-row { gap: 6px; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: center; }
 .item-label { font-size: 16px; font-weight: 800; white-space: nowrap; margin-right: 4px; }
 .selected-info .btn-reset-open { margin-left: 0; }
@@ -629,7 +635,7 @@ main { padding: 4px 8px 2px; display: flex; flex-direction: column; }
 .fee-edit { padding: 0 10px; border-radius: 12px; }
 .btn-done { padding: 0; height: 42px; font-size: 16px; }
 
-@media (max-height: 700px) {
+@media (max-height: 760px) {
   header { padding: 3px 12px; }
   .summary-wrap, .summary-card { padding-top: 3px; padding-bottom: 3px; }
   .day-cell { min-height: 40px; }
@@ -1184,18 +1190,26 @@ async function captureCalendarImage() {
     ctx.textBaseline = "middle";
     ctx.fillText(`${y}년 ${m}월`, C.PADDING, topY + 42);
 
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#7a5490";
-    ctx.font = `900 36px ${C.FONT_FAMILY}`;
-    ctx.fillText(`1. 빨래 ${total.toLocaleString("ko-KR")}개`, C.WIDTH - C.PADDING, topY + 20);
+    // 1번·2번 줄의 앞을 같은 위치에 맞춤 (가장 긴 줄이 오른쪽 끝에 닿게)
+    const laundryText = `1. 빨래 ${total.toLocaleString("ko-KR")}개`;
+    const feeText = `2. 가사비 ${formatWon(feeTotal)}`;
+    const priceText = `예상 정산금 ${formatWon(total * state.unitPrice)}`;
+    const bigFont = `900 36px ${C.FONT_FAMILY}`;
+    const smallFont = `800 24px ${C.FONT_FAMILY}`;
+    ctx.font = smallFont;
+    const priceW = hasPrice ? ctx.measureText(priceText).width : 0;
+    ctx.font = bigFont;
+    const sumX = C.WIDTH - C.PADDING - Math.max(ctx.measureText(laundryText).width, ctx.measureText(feeText).width, priceW);
 
+    ctx.fillStyle = "#7a5490";
+    ctx.fillText(laundryText, sumX, topY + 20);
     ctx.fillStyle = "#3a7a5c";
-    ctx.fillText(`2. 가사비 ${formatWon(feeTotal)}`, C.WIDTH - C.PADDING, topY + 72);
+    ctx.fillText(feeText, sumX, topY + 72);
 
     if (hasPrice) {
       ctx.fillStyle = "#374151";
-      ctx.font = `800 24px ${C.FONT_FAMILY}`;
-      ctx.fillText(`예상 정산금 ${formatWon(total * state.unitPrice)}`, C.WIDTH - C.PADDING, topY + 118);
+      ctx.font = smallFont;
+      ctx.fillText(priceText, sumX, topY + 118);
     }
 
     // 구분선
