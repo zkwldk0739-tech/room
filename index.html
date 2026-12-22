@@ -587,20 +587,20 @@ textarea { resize: none; line-height: 1.5; }
 
 /* 6. 휴대폰 화면 높이에 맞춰 크기 자동 조절
    --s: 버튼·여백 배율, --g: 달력 배율, --f: 글씨 배율 (fitScreen 함수가 계산) */
-:root { --s: 1; --g: 1; --f: 1; --line: #ece6ef; --plum: #7a5490; --plum-soft: #f6f1f8; --green: #3a7a5c; }
-body { min-height: 0; background: #f4f1f5; }
+:root { --s: 1; --g: 1; --f: 1; --line: #e5e8ec; --ink: #374151; --ink-soft: #f1f3f5; --plum: #7a5490; --green: #3a7a5c; }
+body { min-height: 0; background: #eef0f3; }
 .app { min-height: 100vh; min-height: 100svh; background: #fff; }
 
 header { padding: calc(4px * var(--s)) 12px; border-bottom: 0; }
 .month-title { font-size: calc(19px * var(--f)); min-width: calc(108px * var(--f)); white-space: nowrap; }
-.icon-btn { width: calc(34px * var(--f)); height: calc(33px * var(--s)); background: var(--plum-soft); color: var(--plum); }
+.icon-btn { width: calc(34px * var(--f)); height: calc(33px * var(--s)); background: var(--ink-soft); color: var(--ink); }
 .small-btn { font-size: calc(13px * var(--f)); }
 header .small-btn { height: calc(33px * var(--s)); padding: 0 11px; white-space: nowrap; }
-header .btn-dark { background: var(--plum); }
-header .btn-light { background: var(--plum-soft); color: #5b4a66; }
+header .btn-dark { background: var(--ink); }
+header .btn-light { background: var(--ink-soft); color: #374151; }
 
 .summary-wrap { padding: 0 10px calc(4px * var(--s)); background: transparent; border-bottom: 0; }
-.summary-card { padding: calc(5px * var(--s)) 12px; border-radius: 16px; background: #fbf9fc; border-color: var(--line); }
+.summary-card { padding: calc(5px * var(--s)) 12px; border-radius: 16px; background: #f8f9fb; border-color: var(--line); }
 .summary-top { gap: 8px; }
 .summary-lines {
   display: grid;
@@ -624,8 +624,8 @@ header .btn-light { background: var(--plum-soft); color: #5b4a66; }
   padding: 0 11px;
   font-size: calc(14px * var(--f));
   background: #fff;
-  color: var(--plum);
-  border-color: #dccbe6;
+  color: var(--ink);
+  border-color: #d5dae1;
 }
 .sync-btn { height: calc(24px * var(--s)); padding: 0 10px; font-size: calc(12px * var(--f)); white-space: nowrap; background: transparent; }
 .sync-bar { margin-top: 4px; padding-top: 4px; }
@@ -637,9 +637,9 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
 .calendar-grid { flex: 1; gap: 0 1px; padding-top: 1px; }
 .day-cell { min-height: calc(40px * var(--g)); padding: 1px 0; align-items: center; border-radius: 12px; }
 .day-cell:hover { background: transparent; }
-.day-cell.selected { border-color: var(--plum); background: var(--plum-soft); }
+.day-cell.selected { border-color: var(--ink); background: var(--ink-soft); }
 .day-num { width: calc(24px * var(--g)); height: calc(20px * var(--g)); margin-bottom: 0; font-size: calc(14px * var(--g)); line-height: 1; }
-.day-num.today { background: var(--plum); font-size: calc(12.5px * var(--g)); }
+.day-num.today { background: var(--ink); font-size: calc(12.5px * var(--g)); }
 /* 개수와 금액: 같은 글씨 크기, 같은 시작 위치, 칸 가운데 */
 .day-badges { display: grid; gap: 1px; width: max-content; }
 .room-badge, .room-badge.fee {
@@ -655,10 +655,10 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
 .roomy .calendar-grid { grid-auto-rows: minmax(min-content, 1fr); }
 .roomy .day-cell { min-height: calc(20px * var(--g) + 28.6px * var(--g) + 9px); padding-top: 2px; }
 
-.input-panel { padding: calc(4px * var(--s)) 10px calc(6px * var(--s)); border-top: 1px solid var(--line); background: #fbf9fc; }
+.input-panel { padding: calc(4px * var(--s)) 10px calc(6px * var(--s)); border-top: 1px solid var(--line); background: #f8f9fb; }
 .selected-info { margin-bottom: calc(4px * var(--s)); }
 .selected-left { flex: 1; white-space: nowrap; font-size: calc(16px * var(--f)); }
-.dot { background: var(--plum); }
+.dot { background: var(--ink); }
 .status-badge {
   height: calc(25px * var(--s));
   display: flex;
@@ -687,17 +687,29 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
   padding: 0;
   border-radius: 12px;
 }
-.quick-btn { height: calc(38px * var(--s)); font-size: calc(16px * var(--f)); background: #f7f5f8; border: 1px solid #e6e0e9; }
+.quick-btn { height: calc(38px * var(--s)); font-size: calc(16px * var(--f)); background: #f5f6f8; border: 1px solid #e1e5ea; }
 .sub-btn { height: calc(33px * var(--s)); font-size: calc(14px * var(--f)); }
 .fee-box .fee-row { display: contents; }
 .fee-box .fee-check { grid-column: span 2; }
 .fee-box .fee-edit { height: 100%; font-size: calc(14px * var(--f)); }
-.fee-check { padding: 0 8px; height: calc(38px * var(--s)); gap: 8px; white-space: nowrap; border-radius: 12px; line-height: 1; font-size: calc(16px * var(--f)); background: #f7f5f8; border-color: #e6e0e9; }
+.fee-check { padding: 0 8px; height: calc(38px * var(--s)); gap: 8px; white-space: nowrap; border-radius: 12px; line-height: 1; font-size: calc(16px * var(--f)); background: #f5f6f8; border-color: #e1e5ea; }
 .fee-check .box { width: calc(23px * var(--s)); height: calc(23px * var(--s)); font-size: calc(15px * var(--f)); }
-.btn-done { height: calc(40px * var(--s)); font-size: calc(17px * var(--f)); border-radius: 14px; background: var(--plum); }
-.btn-blue { background: var(--plum); }
+.btn-done { height: calc(40px * var(--s)); font-size: calc(17px * var(--f)); border-radius: 14px; background: var(--ink); }
+.btn-blue { background: var(--ink); }
 .btn-emerald { background: var(--green); }
 
+
+/* 화살표·버튼 글자 위아래 가운데 */
+.icon-btn, header .small-btn, .summary-side button, .btn-reset-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.icon-btn { padding: 0; }
+.icon-btn svg { display: block; width: calc(18px * var(--f)); height: calc(18px * var(--f)); }
+.month-nav { align-items: center; }
+.month-title { line-height: 1; }
 </style>
 </head>
 <body>
@@ -705,9 +717,9 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
   <!-- 1. 상단 헤더 -->
   <header>
     <div class="month-nav">
-      <button id="btn-prev-month" class="icon-btn" aria-label="이전 달">◀</button>
+      <button id="btn-prev-month" class="icon-btn" aria-label="이전 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <h1 id="header-month-title" class="month-title">2026년 12월</h1>
-      <button id="btn-next-month" class="icon-btn" aria-label="다음 달">▶</button>
+      <button id="btn-next-month" class="icon-btn" aria-label="다음 달"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
     <div class="header-actions">
       <button id="btn-today" class="small-btn btn-dark">오늘</button>
