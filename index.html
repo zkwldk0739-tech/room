@@ -1,1477 +1,235 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-<title>호텔 방 개수 달력</title>
-<style>
-*, *::before, *::after { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  background: #f3f4f6;
-  color: #111827;
-  display: flex;
-  justify-content: center;
-  min-height: 100vh;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-
-.app {
-  width: 100%;
-  max-width: 480px;
-  background: #fff;
-  min-height: 100vh;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  display: flex;
-  flex-direction: column;
-}
-
-/* 1. 상단 헤더 */
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 12px 14px;
-  border-bottom: 1px solid #e5e7eb;
-  background: #fff;
-}
-
-.month-nav {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.month-title {
-  margin: 0;
-  font-size: 19px;
-  font-weight: 800;
-  min-width: 108px;
-  text-align: center;
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-button {
-  font-family: inherit;
-  border: 0;
-  cursor: pointer;
-  transition: transform 0.08s ease, opacity 0.15s ease, background-color 0.15s ease;
-}
-
-button:active:not(:disabled) { transform: scale(0.95); }
-button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-.icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: #f3f4f6;
-  color: #374151;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.small-btn {
-  padding: 8px 11px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.btn-dark { background: #111827; color: #fff; }
-.btn-light { background: #f3f4f6; color: #374151; }
-
-/* 2. 요약 영역 */
-.summary-wrap {
-  padding: 12px 14px 10px;
-  background: #f9fafb;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.summary-card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
-  padding: 14px 16px;
-}
-
-.summary-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.summary-label {
-  font-size: 13px;
-  font-weight: 700;
-  color: #6b7280;
-  margin-bottom: 2px;
-}
-
-.summary-total {
-  font-size: 32px;
-  font-weight: 900;
-  color: #1e3a8a;
-  line-height: 1.1;
-}
-
-.summary-total span {
-  font-size: 18px;
-  margin-left: 2px;
-}
-
-.capture-btn {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
-  border-radius: 12px;
-  padding: 11px 14px;
-  font-size: 14px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.sync-bar {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed #e5e7eb;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  font-weight: 700;
-  color: #6b7280;
-}
-
-.sync-btn {
-  background: #f3f4f6;
-  color: #374151;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.sync-ok { color: #059669; }
-.sync-warn { color: #d97706; }
-.sync-err { color: #dc2626; }
-
-.price-row {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed #e5e7eb;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.price-row .val { color: #059669; font-size: 16px; font-weight: 800; }
-
-.action-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.btn-kakao {
-  background: #fbbf24;
-  color: #111827;
-  font-size: 15px;
-  font-weight: 800;
-  padding: 12px;
-  border-radius: 14px;
-}
-
-.btn-reset-open {
-  background: #fee2e2;
-  color: #b91c1c;
-  font-size: 14px;
-  font-weight: 800;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid #fecaca;
-}
-
-/* 3. 달력 영역 */
-main {
-  padding: 10px 8px 8px;
-  flex: 1;
-}
-
-.weekdays {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  text-align: center;
-  font-size: 13px;
-  font-weight: 800;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #e5e7eb;
-  color: #374151;
-}
-
-.weekdays .sun { color: #ef4444; }
-.weekdays .sat { color: #2563eb; }
-
-.calendar-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px 2px;
-  padding-top: 6px;
-}
-
-.day-cell {
-  min-height: 58px;
-  padding: 5px 4px;
-  border-radius: 10px;
-  background: transparent;
-  border: 2px solid transparent;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.day-cell:hover { background: #f9fafb; }
-.day-cell.selected {
-  border-color: #2563eb;
-  background: #eff6ff;
-}
-
-.day-num {
-  width: 24px;
-  height: 24px;
-  font-size: 14px;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  margin-bottom: 4px;
-  color: #1f2937;
-}
-
-.day-num.sun { color: #ef4444; }
-.day-num.sat { color: #2563eb; }
-.day-num.today {
-  background: #111827;
-  color: #fff;
-  font-size: 12px;
-}
-
-.room-badge {
-  border-left: 3px solid #38bdf8;
-  padding-left: 4px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #111827;
-  line-height: 1.15;
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* 4. 입력 패널 */
-.input-panel {
-  border-top: 2px solid #e5e7eb;
-  padding: 12px 14px 18px;
-  background: #fff;
-}
-
-.selected-info {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  gap: 8px;
-}
-
-.selected-left {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: #2563eb;
-}
-
-.dot.idle { background: #9ca3af; }
-
-.status-badge {
-  font-size: 13px;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid #bfdbfe;
-  background: #eff6ff;
-  color: #1d4ed8;
-  white-space: nowrap;
-}
-
-.status-badge.locked {
-  background: #fef3c7;
-  border-color: #fde68a;
-  color: #92400e;
-}
-
-.status-badge.idle {
-  background: #f3f4f6;
-  border-color: #e5e7eb;
-  color: #6b7280;
-}
-
-.quick-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 7px;
-  margin-bottom: 8px;
-}
-
-.quick-btn {
-  padding: 14px 0;
-  border-radius: 14px;
-  background: #f3f4f6;
-  color: #111827;
-  font-size: 17px;
-  font-weight: 900;
-  border: 2px solid #e5e7eb;
-}
-
-.quick-btn.active {
-  background: #2563eb;
-  color: #fff;
-  border-color: #1d4ed8;
-}
-
-.sub-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.sub-btn {
-  padding: 11px 0;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.btn-plus { background: #e0f2fe; color: #0c4a6e; border: 1px solid #bae6fd; }
-.btn-minus { background: #f3f4f6; color: #1f2937; border: 1px solid #e5e7eb; }
-.btn-del { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
-
-/* 5. 모달 공통 */
-.hidden { display: none !important; }
-
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  background: rgba(17, 24, 39, 0.58);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-
-.modal-box {
-  width: min(92vw, 400px);
-  max-height: 88vh;
-  overflow-y: auto;
-  background: #fff;
-  border-radius: 22px;
-  padding: 20px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
-}
-
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-}
-
-.modal-head h2 { margin: 0; font-size: 18px; font-weight: 800; }
-
-.close-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  background: #f3f4f6;
-  color: #4b5563;
-  font-size: 16px;
-  font-weight: 800;
-}
-
-.tab-group {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  background: #f3f4f6;
-  padding: 5px;
-  border-radius: 14px;
-  margin-bottom: 12px;
-}
-
-.tab-btn {
-  padding: 9px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 800;
-  background: transparent;
-  color: #4b5563;
-}
-
-.tab-btn.active {
-  background: #fff;
-  color: #1d4ed8;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
-}
-
-textarea, input[type="number"] {
-  width: 100%;
-  border: 1px solid #d1d5db;
-  border-radius: 12px;
-  padding: 10px 12px;
-  font-family: inherit;
-  font-size: 14px;
-  color: #111827;
-  background: #fff;
-}
-
-textarea { resize: none; line-height: 1.5; }
-
-.setting-card {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 12px;
-}
-
-.setting-card label, .setting-title {
-  display: block;
-  font-size: 14px;
-  font-weight: 800;
-  margin-bottom: 4px;
-}
-
-.setting-desc {
-  font-size: 12px;
-  color: #6b7280;
-  margin: 0 0 10px;
-  line-height: 1.4;
-}
-
-.price-input-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.price-input-row input { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; }
-
-.full-btn {
-  width: 100%;
-  padding: 12px;
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.btn-blue { background: #2563eb; color: #fff; }
-.btn-emerald { background: #059669; color: #fff; }
-.btn-red { background: #dc2626; color: #fff; }
-
-.confirm-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 16px;
-}
-
-.confirm-text { text-align: center; }
-.confirm-text h3 { margin: 6px 0 8px; font-size: 18px; font-weight: 800; }
-.confirm-text p { margin: 0; font-size: 14px; color: #4b5563; line-height: 1.5; white-space: pre-line; }
-
-.toast {
-  position: fixed;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 90;
-  background: rgba(17, 24, 39, 0.94);
-  color: #fff;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 13px;
-  font-weight: 700;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  max-width: 90vw;
-  text-align: center;
-}
-
-.toast.show { opacity: 1; }
-</style>
-</head>
-<body>
-<div class="app">
-  <!-- 1. 상단 헤더 -->
-  <header>
-    <div class="month-nav">
-      <button id="btn-prev-month" class="icon-btn" aria-label="이전 달">◀</button>
-      <h1 id="header-month-title" class="month-title">2026년 12월</h1>
-      <button id="btn-next-month" class="icon-btn" aria-label="다음 달">▶</button>
-    </div>
-    <div class="header-actions">
-      <button id="btn-today" class="small-btn btn-dark">오늘</button>
-      <button id="btn-open-settings" class="small-btn btn-light">⚙ 설정</button>
-    </div>
-  </header>
-
-  <!-- 2. 요약 대시보드 -->
-  <section class="summary-wrap">
-    <div class="summary-card">
-      <div class="summary-top">
-        <div>
-          <div class="summary-label">이번 달 총합</div>
-          <div class="summary-total"><strong id="summary-total-rooms">0</strong><span>개</span></div>
-        </div>
-        <button id="btn-capture-calendar" class="capture-btn" type="button">📸 달력 캡처</button>
-      </div>
-
-      <div id="summary-price-row" class="price-row hidden">
-        <span>예상 정산금</span>
-        <span id="summary-total-price" class="val">0원</span>
-      </div>
-
-      <div class="sync-bar">
-        <span id="sync-status-text">⏳ 시트 연결 확인 중...</span>
-        <button id="btn-manual-sync" class="sync-btn" type="button">🔄 새로고침</button>
-      </div>
-    </div>
-
-    <div class="action-row">
-      <button id="btn-open-report" class="btn-kakao">📋 카톡 보고 문구 복사</button>
-      <button id="btn-open-reset" class="btn-reset-open">🗑 초기화</button>
-    </div>
-  </section>
-
-  <!-- 3. 달력 -->
-  <main>
-    <div class="weekdays">
-      <div class="sun">일</div>
-      <div>월</div>
-      <div>화</div>
-      <div>수</div>
-      <div>목</div>
-      <div>금</div>
-      <div class="sat">토</div>
-    </div>
-    <div id="calendar-grid" class="calendar-grid"></div>
-  </main>
-
-  <!-- 4. 입력 패널 -->
-  <section class="input-panel">
-    <div class="selected-info">
-      <div class="selected-left">
-        <span id="selected-dot" class="dot"></span>
-        <span id="selected-date-label">날짜를 선택하세요</span>
-      </div>
-      <span id="selected-count-badge" class="status-badge idle">선택 안 됨</span>
-    </div>
-
-    <div id="quick-buttons-row" class="quick-row"></div>
-
-    <div class="sub-row">
-      <button id="btn-add-one" class="sub-btn btn-plus">+1 추가</button>
-      <button id="btn-sub-one" class="sub-btn btn-minus">-1 빼기</button>
-      <button id="btn-clear-day" class="sub-btn btn-del">삭제 (0개)</button>
-    </div>
-  </section>
-</div>
-
-<!-- 5. 카톡 보고 모달 -->
-<div id="modal-report" class="modal-overlay hidden">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2>📋 카톡 보고 문구</h2>
-      <button id="btn-close-report" class="close-btn">✕</button>
-    </div>
-    <div class="tab-group">
-      <button id="tab-report-simple" class="tab-btn active">간단 보고</button>
-      <button id="tab-report-detail" class="tab-btn">날짜별 상세 보고</button>
-    </div>
-    <textarea id="report-preview-text" readonly rows="8" style="margin-bottom:12px;"></textarea>
-    <button id="btn-copy-report" class="full-btn btn-kakao">📋 문구 복사하기</button>
-  </div>
-</div>
-
-<!-- 6. 초기화 선택 모달 -->
-<div id="modal-reset" class="modal-overlay hidden">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2>🗑 기록 초기화</h2>
-      <button id="btn-close-reset" class="close-btn">✕</button>
-    </div>
-    <p class="setting-desc" style="font-size:13px;margin-bottom:14px;">초기화할 범위를 선택해 주세요. 지운 기록은 되돌릴 수 없습니다.</p>
-    <div style="display:grid;gap:8px;">
-      <button id="btn-reset-month" class="full-btn btn-red">이번 달 기록만 지우기</button>
-      <button id="btn-reset-all" class="full-btn btn-dark">전체 기록 모두 지우기</button>
-    </div>
-  </div>
-</div>
-
-<!-- 7. 설정 모달 -->
-<div id="modal-settings" class="modal-overlay hidden">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2>⚙ 설정</h2>
-      <button id="btn-close-settings" class="close-btn">✕</button>
-    </div>
-
-    <div class="setting-card">
-      <label for="input-unit-price">방 1개당 단가 (원)</label>
-      <p class="setting-desc">0원 또는 비워두면 금액은 화면에 표시되지 않습니다.</p>
-      <div class="price-input-row">
-        <input id="input-unit-price" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 15000" />
-        <span style="font-weight:800;">원</span>
-        <button id="btn-save-price" class="small-btn btn-blue">저장</button>
-      </div>
-    </div>
-
-    <div class="setting-card">
-      <div class="setting-title">데이터 백업 / 복원</div>
-      <p class="setting-desc">구글 시트에 자동 백업되며, 필요 시 수동 복사도 가능합니다.</p>
-      <button id="btn-backup-copy" class="full-btn btn-dark" style="margin-bottom:10px;">📤 전체 기록 백업 코드 복사</button>
-      <textarea id="input-restore-json" rows="2" placeholder="복원할 백업 코드를 여기에 붙여넣으세요" style="margin-bottom:8px;font-size:12px;"></textarea>
-      <button id="btn-restore-apply" class="full-btn btn-emerald">📥 백업 코드로 복원하기</button>
-    </div>
-  </div>
-</div>
-
-<!-- 8. 확인 모달 -->
-<div id="modal-confirm" class="modal-overlay hidden" style="z-index:70;">
-  <div class="modal-box confirm-text">
-    <div id="confirm-icon" style="font-size:34px;">⚠️</div>
-    <h3 id="confirm-title">확인</h3>
-    <p id="confirm-message"></p>
-    <div class="confirm-actions">
-      <button id="btn-confirm-cancel" class="full-btn btn-light">취소</button>
-      <button id="btn-confirm-ok" class="full-btn btn-red">확인</button>
-    </div>
-  </div>
-</div>
-
-<div id="toast" class="toast"></div>
-
-<script>
-"use strict";
-
-// 1. 설정값 중앙 관리
 const CONFIG = {
-  SYNC_API_URL: "https://script.google.com/macros/s/AKfycbwGfKm3bQpYEqsDi67CvlI-qZJxLqkIXAMowBQIuCJ8IsNwzHtfQeZjHopOzz7CzJOZ/exec",
-  SYNC_TIMEOUT_MS: 10000,
-  STORAGE_KEY: "hotel_room_calendar_data_v1",
-  PRICE_KEY: "hotel_room_calendar_unit_price_v1",
-  INIT_KEY: "hotel_room_calendar_initialized_v1",
-  DIRTY_KEY: "hotel_room_calendar_dirty_v1",
-  QUICK_BUTTONS: [1, 2, 3, 4, 5],
-  WEEKDAYS: ["일", "월", "화", "수", "목", "금", "토"],
-  TOAST_MS: 2200,
-  CAPTURE: {
-    WIDTH: 900,
-    PADDING: 44,
-    HEADER_H: 112,
-    PRICE_H: 36,
-    WEEKDAY_H: 50,
-    CELL_H: 116,
-    FONT_FAMILY: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif'
-  },
-  INITIAL_DATA: {
-    "2026-12-01": 1, "2026-12-03": 3, "2026-12-04": 1,
-    "2026-12-05": 2, "2026-12-06": 2, "2026-12-07": 3,
-    "2026-12-08": 1, "2026-12-10": 2, "2026-12-11": 2,
-    "2026-12-12": 1, "2026-12-13": 2, "2026-12-14": 3,
-    "2026-12-15": 2, "2026-12-17": 3, "2026-12-18": 2
-  }
+  SHEET_URL_OR_ID: "https://docs.google.com/spreadsheets/d/1hSKnqBdLuCoIM3pBkVxQzjWwJqgXzdVJt1FGtPHGEBs/edit?pli=1&gid=0#gid=0",
+  RECORD_SHEET_NAME: "기록",
+  FEE_SHEET_NAME: "가사비",
+  SETTING_SHEET_NAME: "설정",
+  LOCK_TIMEOUT_MS: 10000
 };
 
-// 2. 안전 저장소 (로컬 우선 저장)
-const memStore = {};
-const safeStorage = {
-  get(key) {
-    try { return localStorage.getItem(key); } catch (e) { return memStore[key] || null; }
-  },
-  set(key, val) {
-    try { localStorage.setItem(key, val); } catch (e) { memStore[key] = String(val); }
-  },
-  remove(key) {
-    try { localStorage.removeItem(key); } catch (e) { delete memStore[key]; }
+function getTargetSpreadsheet() {
+  const raw = String(CONFIG.SHEET_URL_OR_ID || "").trim();
+  const match = raw.match(/\/d\/([a-zA-Z0-9-_]+)/);
+  const sheetId = match ? match[1] : raw;
+  if (sheetId) {
+    return SpreadsheetApp.openById(sheetId);
   }
-};
-
-function pad2(n) { return String(n).padStart(2, "0"); }
-function dateKey(y, m, d) { return `${y}-${pad2(m)}-${pad2(d)}`; }
-function parseKey(k) {
-  const [y, m, d] = k.split("-").map(Number);
-  return { y, m, d };
-}
-function todayKey() {
-  const n = new Date();
-  return dateKey(n.getFullYear(), n.getMonth() + 1, n.getDate());
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  throw new Error("구글 시트 주소를 찾을 수 없습니다.");
 }
 
-const now = new Date();
-const state = {
-  viewYear: now.getFullYear(),
-  viewMonth: now.getMonth() + 1,
-  selectedDate: dateKey(now.getFullYear(), now.getMonth() + 1, now.getDate()),
-  records: {},
-  unitPrice: 0,
-  reportMode: "simple",
-  confirmAction: null
-};
-
-// 3. 구글 시트 동기화 모듈 (타임아웃/예외 처리 포함)
-function isSyncConfigured() {
-  return typeof CONFIG.SYNC_API_URL === "string" &&
-    CONFIG.SYNC_API_URL.startsWith("https://script.google.com/");
-}
-
-function setSyncStatus(text, cls) {
-  const el = document.getElementById("sync-status-text");
-  el.textContent = text;
-  el.className = cls || "";
-}
-
-async function fetchWithTimeout(url, options = {}) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), CONFIG.SYNC_TIMEOUT_MS);
-  try {
-    return await fetch(url, { ...options, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-async function pushToSheet(payload) {
-  if (!isSyncConfigured()) {
-    setSyncStatus("⚙️ 시트 URL 미설정 (폰에만 저장됨)", "sync-warn");
-    return false;
-  }
-  setSyncStatus("🔄 시트에 저장 중...", "sync-warn");
-  try {
-    const res = await fetchWithTimeout(CONFIG.SYNC_API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!data || !data.ok) throw new Error(data && data.error ? data.error : "저장 실패");
-    safeStorage.remove(CONFIG.DIRTY_KEY);
-    setSyncStatus("☁️ 구글 시트 저장됨", "sync-ok");
-    return true;
-  } catch (e) {
-    safeStorage.set(CONFIG.DIRTY_KEY, "true");
-    setSyncStatus("📴 오프라인 (폰에 저장됨 · 연결 시 자동 전송)", "sync-err");
-    return false;
-  }
-}
-
-async function syncWithSheet(showFeedback = false) {
-  if (!isSyncConfigured()) {
-    setSyncStatus("⚙️ 시트 URL 미설정 (폰에만 저장됨)", "sync-warn");
-    return;
-  }
-
-  if (safeStorage.get(CONFIG.DIRTY_KEY) === "true") {
-    const ok = await pushToSheet({
-      action: "replaceAll",
-      records: state.records,
-      unitPrice: state.unitPrice
-    });
-    if (ok && showFeedback) showToast("미전송 기록을 시트에 반영했습니다.");
-    return;
-  }
-
-  setSyncStatus("🔄 시트 동기화 중...", "sync-warn");
-  try {
-    const res = await fetchWithTimeout(CONFIG.SYNC_API_URL, { method: "GET" });
-    const data = await res.json();
-    if (!data || !data.ok) throw new Error("조회 실패");
-
-    if (data.initialized) {
-      state.records = data.records || {};
-      state.unitPrice = typeof data.unitPrice === "number" ? data.unitPrice : 0;
-      saveRecordsLocal();
-      savePriceLocal();
-      renderAll();
-      setSyncStatus("☁️ 구글 시트 동기화됨", "sync-ok");
-      if (showFeedback) showToast("최신 기록을 불러왔습니다.");
-    } else {
-      await pushToSheet({
-        action: "replaceAll",
-        records: state.records,
-        unitPrice: state.unitPrice
-      });
-      if (showFeedback) showToast("초기 기록을 구글 시트에 저장했습니다.");
-    }
-  } catch (e) {
-    setSyncStatus("📴 오프라인 (폰 기록 표시 중)", "sync-err");
-    if (showFeedback) showToast("시트 연결에 실패했습니다. 네트워크를 확인해 주세요.");
-  }
-}
-
-// 4. 로컬 저장/불러오기
-function loadDataLocal() {
-  const initFlag = safeStorage.get(CONFIG.INIT_KEY);
-  const raw = safeStorage.get(CONFIG.STORAGE_KEY);
-  const price = safeStorage.get(CONFIG.PRICE_KEY);
-
-  if (!initFlag && !raw) {
-    state.records = { ...CONFIG.INITIAL_DATA };
-    saveRecordsLocal();
-  } else if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") state.records = parsed;
-    } catch (e) {
-      state.records = {};
+function getOrCreateSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) {
+    sheet = ss.insertSheet(name);
+    sheet.appendRow(headers);
+    if (name !== CONFIG.SETTING_SHEET_NAME) {
+      sheet.getRange("A:A").setNumberFormat("@");
     }
   }
+  return sheet;
+}
 
-  if (price !== null) {
-    const p = Number(price);
-    state.unitPrice = Number.isFinite(p) && p >= 0 ? Math.floor(p) : 0;
+function formatDateValue(val, tz) {
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, tz, "yyyy-MM-dd");
   }
+  return String(val || "").trim();
 }
 
-function saveRecordsLocal() {
-  safeStorage.set(CONFIG.STORAGE_KEY, JSON.stringify(state.records));
-  safeStorage.set(CONFIG.INIT_KEY, "true");
+function getSettingMap(settingSheet) {
+  const map = {};
+  const lastRow = settingSheet.getLastRow();
+  if (lastRow < 2) return map;
+  const rows = settingSheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  rows.forEach(([k, v]) => {
+    const key = String(k || "").trim();
+    if (key) map[key] = v;
+  });
+  return map;
 }
 
-function savePriceLocal() {
-  safeStorage.set(CONFIG.PRICE_KEY, String(state.unitPrice));
-}
-
-// 5. 토스트 & 복사
-let toastTimer = null;
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  if (toastTimer) clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), CONFIG.TOAST_MS);
-}
-
-async function copyText(text, msg) {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      showToast(msg);
-      return;
-    }
-    throw new Error("fallback");
-  } catch (e) {
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.left = "-9999px";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showToast(msg);
-    } catch (err) {
-      showToast("복사에 실패했습니다. 직접 복사해 주세요.");
-    }
-  }
-}
-
-// 6. 계산
-function getMonthStats(y, m) {
-  const days = new Date(y, m, 0).getDate();
-  let total = 0;
-  const list = [];
-  for (let d = 1; d <= days; d++) {
-    const c = Number(state.records[dateKey(y, m, d)] || 0);
-    if (c > 0) {
-      total += c;
-      list.push({ day: d, count: c });
-    }
-  }
-  return { total, list };
-}
-
-// 7. 달력 고화질 이미지 캡처 (공유 / 다운로드)
-function downloadBlob(blob, filename) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function captureCalendarImage() {
-  try {
-    const y = state.viewYear;
-    const m = state.viewMonth;
-    const { total } = getMonthStats(y, m);
-    const firstDay = new Date(y, m - 1, 1).getDay();
-    const daysInMonth = new Date(y, m, 0).getDate();
-    const rows = Math.ceil((firstDay + daysInMonth) / 7);
-
-    const C = CONFIG.CAPTURE;
-    const hasPrice = state.unitPrice > 0;
-    const innerW = C.WIDTH - C.PADDING * 2;
-    const colW = innerW / 7;
-    const headerTotalH = C.HEADER_H + (hasPrice ? C.PRICE_H : 0);
-    const totalH = C.PADDING * 2 + headerTotalH + C.WEEKDAY_H + rows * C.CELL_H + 12;
-
-    const canvas = document.createElement("canvas");
-    canvas.width = C.WIDTH;
-    canvas.height = totalH;
-    const ctx = canvas.getContext("2d");
-
-    // 배경
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // 상단 제목 & 총합
-    const topY = C.PADDING;
-    ctx.fillStyle = "#111827";
-    ctx.font = `900 42px ${C.FONT_FAMILY}`;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillText(`${y}년 ${m}월`, C.PADDING, topY + 42);
-
-    ctx.fillStyle = "#6b7280";
-    ctx.font = `700 22px ${C.FONT_FAMILY}`;
-    ctx.textAlign = "right";
-    ctx.fillText("이번 달 총합", C.WIDTH - C.PADDING, topY + 18);
-
-    ctx.fillStyle = "#1e3a8a";
-    ctx.font = `900 44px ${C.FONT_FAMILY}`;
-    ctx.fillText(`${total.toLocaleString("ko-KR")}개`, C.WIDTH - C.PADDING, topY + 62);
-
-    if (hasPrice) {
-      ctx.fillStyle = "#059669";
-      ctx.font = `800 24px ${C.FONT_FAMILY}`;
-      ctx.fillText(`예상 정산금 ${(total * state.unitPrice).toLocaleString("ko-KR")}원`, C.WIDTH - C.PADDING, topY + 104);
-    }
-
-    // 구분선
-    const weekY = topY + headerTotalH;
-    ctx.strokeStyle = "#e5e7eb";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(C.PADDING, weekY);
-    ctx.lineTo(C.WIDTH - C.PADDING, weekY);
-    ctx.stroke();
-
-    // 요일 헤더
-    ctx.font = `800 24px ${C.FONT_FAMILY}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    CONFIG.WEEKDAYS.forEach((w, idx) => {
-      ctx.fillStyle = idx === 0 ? "#ef4444" : idx === 6 ? "#2563eb" : "#374151";
-      ctx.fillText(w, C.PADDING + colW * idx + colW / 2, weekY + C.WEEKDAY_H / 2);
-    });
-
-    const gridTopY = weekY + C.WEEKDAY_H;
-    ctx.strokeStyle = "#e5e7eb";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(C.PADDING, gridTopY);
-    ctx.lineTo(C.WIDTH - C.PADDING, gridTopY);
-    ctx.stroke();
-
-    // 달력 셀
-    for (let d = 1; d <= daysInMonth; d++) {
-      const slot = firstDay + d - 1;
-      const r = Math.floor(slot / 7);
-      const c = slot % 7;
-      const cellX = C.PADDING + c * colW;
-      const cellY = gridTopY + r * C.CELL_H;
-
-      // 셀 하단 옅은 구분선
-      ctx.strokeStyle = "#f3f4f6";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(cellX + 4, cellY + C.CELL_H);
-      ctx.lineTo(cellX + colW - 4, cellY + C.CELL_H);
-      ctx.stroke();
-
-      // 날짜 숫자
-      ctx.fillStyle = c === 0 ? "#ef4444" : c === 6 ? "#2563eb" : "#1f2937";
-      ctx.font = `800 26px ${C.FONT_FAMILY}`;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillText(String(d), cellX + 14, cellY + 14);
-
-      // 방 개수 배지
-      const count = Number(state.records[dateKey(y, m, d)] || 0);
-      if (count > 0) {
-        const badgeY = cellY + 56;
-        ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(cellX + 14, badgeY, 6, 34);
-
-        ctx.fillStyle = "#111827";
-        ctx.font = `800 26px ${C.FONT_FAMILY}`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText(`${count}개`, cellX + 28, badgeY + 18);
-      }
-    }
-
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) throw new Error("이미지 생성 실패");
-
-    const filename = `${y}년_${m}월_방개수_달력.png`;
-    const file = new File([blob], filename, { type: "image/png" });
-
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: `${y}년 ${m}월 방 개수 달력` });
+function setSetting(settingSheet, key, value) {
+  const lastRow = settingSheet.getLastRow();
+  if (lastRow >= 2) {
+    const keys = settingSheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < keys.length; i++) {
+      if (String(keys[i][0]).trim() === key) {
+        settingSheet.getRange(i + 2, 2).setValue(value);
         return;
-      } catch (shareErr) {
-        if (shareErr && shareErr.name === "AbortError") return;
       }
     }
-
-    downloadBlob(blob, filename);
-    showToast("달력 이미지가 저장되었습니다!");
-  } catch (e) {
-    showToast("캡처 중 오류가 발생했습니다. 다시 시도해 주세요.");
   }
+  settingSheet.appendRow([key, value]);
 }
 
-// 8. 렌더링
-function renderAll() {
-  renderSummary();
-  renderCalendar();
-  renderInputPanel();
+function getRecordSheet(ss) {
+  return getOrCreateSheet(ss, CONFIG.RECORD_SHEET_NAME, ["날짜", "방개수", "수정시각"]);
 }
 
-function renderSummary() {
-  document.getElementById("header-month-title").textContent = `${state.viewYear}년 ${state.viewMonth}월`;
-  const { total } = getMonthStats(state.viewYear, state.viewMonth);
-  document.getElementById("summary-total-rooms").textContent = total.toLocaleString("ko-KR");
+function getFeeSheet(ss) {
+  return getOrCreateSheet(ss, CONFIG.FEE_SHEET_NAME, ["날짜", "금액", "수정시각"]);
+}
 
-  const row = document.getElementById("summary-price-row");
-  if (state.unitPrice > 0) {
-    document.getElementById("summary-total-price").textContent = `${(total * state.unitPrice).toLocaleString("ko-KR")}원`;
-    row.classList.remove("hidden");
+function getSettingSheet(ss) {
+  return getOrCreateSheet(ss, CONFIG.SETTING_SHEET_NAME, ["항목", "값"]);
+}
+
+// 날짜별 값 읽기 (빨래·가사비 공통)
+function readDateValues(sheet, tz) {
+  const result = {};
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return result;
+  sheet.getRange(2, 1, lastRow - 1, 2).getValues().forEach(([dateCell, valueCell]) => {
+    const dateStr = formatDateValue(dateCell, tz);
+    const num = Number(valueCell);
+    if (dateStr && Number.isFinite(num) && num > 0) result[dateStr] = Math.floor(num);
+  });
+  return result;
+}
+
+// 2행부터 여러 줄 쓰기 (날짜 칸은 글자 형식으로 먼저 지정)
+function writeRows(sheet, startRow, rows) {
+  if (rows.length === 0) return;
+  const lastNeeded = startRow + rows.length - 1;
+  const maxRows = sheet.getMaxRows();
+  if (lastNeeded > maxRows) sheet.insertRowsAfter(maxRows, lastNeeded - maxRows);
+  sheet.getRange(startRow, 1, rows.length, 1).setNumberFormat("@");
+  sheet.getRange(startRow, 1, rows.length, 3).setValues(rows);
+}
+
+function clearRows(sheet) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow >= 2) sheet.getRange(2, 1, lastRow - 1, 3).clearContent();
+}
+
+// 하루 값 저장 (0이면 그 줄 삭제)
+function setDateValue(sheet, tz, targetDate, value, nowStr) {
+  const lastRow = sheet.getLastRow();
+  let foundRow = -1;
+  if (lastRow >= 2) {
+    const dates = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    for (let i = 0; i < dates.length; i++) {
+      if (formatDateValue(dates[i][0], tz) === targetDate) {
+        foundRow = i + 2;
+        break;
+      }
+    }
+  }
+
+  if (value === 0) {
+    if (foundRow !== -1) sheet.deleteRow(foundRow);
+  } else if (foundRow !== -1) {
+    sheet.getRange(foundRow, 2, 1, 2).setValues([[value, nowStr]]);
   } else {
-    row.classList.add("hidden");
+    writeRows(sheet, Math.max(lastRow, 1) + 1, [[targetDate, value, nowStr]]);
   }
 }
 
-function renderCalendar() {
-  const grid = document.getElementById("calendar-grid");
-  grid.innerHTML = "";
+function removeMonth(sheet, tz, prefix) {
+  const lastRow = sheet.getLastRow();
+  if (!prefix || lastRow < 2) return;
+  const kept = sheet.getRange(2, 1, lastRow - 1, 3).getValues()
+    .map(([d, v, t]) => [formatDateValue(d, tz), v, t])
+    .filter(([d]) => d && !d.startsWith(prefix));
+  clearRows(sheet);
+  writeRows(sheet, 2, kept);
+}
 
-  const firstDay = new Date(state.viewYear, state.viewMonth - 1, 1).getDay();
-  const daysInMonth = new Date(state.viewYear, state.viewMonth, 0).getDate();
-  const tKey = todayKey();
+function replaceDateValues(sheet, values, nowStr) {
+  const rows = Object.keys(values)
+    .sort()
+    .map((k) => [String(k), toAmount(values[k]), nowStr])
+    .filter(([, v]) => v > 0);
+  clearRows(sheet);
+  writeRows(sheet, 2, rows);
+}
 
-  for (let i = 0; i < firstDay; i++) {
-    grid.appendChild(document.createElement("div"));
+function toAmount(v) {
+  const n = Math.floor(Number(v || 0));
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+function readAllData(ss) {
+  const tz = ss.getSpreadsheetTimeZone() || "Asia/Seoul";
+  const settings = getSettingMap(getSettingSheet(ss));
+
+  return {
+    ok: true,
+    feeSupport: true,
+    records: readDateValues(getRecordSheet(ss), tz),
+    fees: readDateValues(getFeeSheet(ss), tz),
+    unitPrice: toAmount(settings.unitPrice),
+    baseFee: toAmount(settings.baseFee),
+    initialized: String(settings.initialized || "") === "true"
+  };
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  try {
+    const ss = getTargetSpreadsheet();
+    return jsonResponse(readAllData(ss));
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
   }
+}
 
-  for (let d = 1; d <= daysInMonth; d++) {
-    const key = dateKey(state.viewYear, state.viewMonth, d);
-    const dow = (firstDay + d - 1) % 7;
-    const count = Number(state.records[key] || 0);
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "day-cell" + (state.selectedDate === key ? " selected" : "");
-
-    const num = document.createElement("span");
-    num.className = "day-num" + (key === tKey ? " today" : dow === 0 ? " sun" : dow === 6 ? " sat" : "");
-    num.textContent = d;
-    btn.appendChild(num);
-
-    if (count > 0) {
-      const badge = document.createElement("div");
-      badge.className = "room-badge";
-      badge.textContent = `${count}개`;
-      btn.appendChild(badge);
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    if (!lock.tryLock(CONFIG.LOCK_TIMEOUT_MS)) {
+      return jsonResponse({ ok: false, error: "서버가 바쁩니다. 잠시 후 다시 시도해 주세요." });
     }
 
-    btn.addEventListener("click", () => {
-      state.selectedDate = key;
-      renderCalendar();
-      renderInputPanel();
-    });
+    const body = JSON.parse(e.postData.contents || "{}");
+    const ss = getTargetSpreadsheet();
+    const tz = ss.getSpreadsheetTimeZone() || "Asia/Seoul";
+    const nowStr = Utilities.formatDate(new Date(), tz, "yyyy-MM-dd HH:mm:ss");
 
-    grid.appendChild(btn);
-  }
-}
+    const recordSheet = getRecordSheet(ss);
+    const feeSheet = getFeeSheet(ss);
+    const settingSheet = getSettingSheet(ss);
+    const action = body.action;
 
-function renderInputPanel() {
-  const dot = document.getElementById("selected-dot");
-  const label = document.getElementById("selected-date-label");
-  const badge = document.getElementById("selected-count-badge");
-  const quickRow = document.getElementById("quick-buttons-row");
-  const btnAdd = document.getElementById("btn-add-one");
-  const btnSub = document.getElementById("btn-sub-one");
-  const btnDel = document.getElementById("btn-clear-day");
-
-  quickRow.innerHTML = "";
-
-  if (!state.selectedDate) {
-    dot.className = "dot idle";
-    label.textContent = "달력에서 날짜를 눌러주세요";
-    badge.className = "status-badge idle";
-    badge.textContent = "선택 안 됨";
-    btnAdd.disabled = true;
-    btnSub.disabled = true;
-    btnDel.disabled = true;
-
-    CONFIG.QUICK_BUTTONS.forEach((n) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "quick-btn";
-      b.textContent = `${n}개`;
-      b.disabled = true;
-      quickRow.appendChild(b);
-    });
-    return;
-  }
-
-  const { y, m, d } = parseKey(state.selectedDate);
-  const dow = CONFIG.WEEKDAYS[new Date(y, m - 1, d).getDay()];
-  const cur = Number(state.records[state.selectedDate] || 0);
-
-  dot.className = "dot";
-  label.textContent = `${m}월 ${d}일 (${dow})`;
-  if (cur > 0) {
-    badge.className = "status-badge locked";
-    badge.textContent = `🔒 ${cur}개 고정`;
-  } else {
-    badge.className = "status-badge";
-    badge.textContent = "미입력 (0개)";
-  }
-
-  btnAdd.disabled = false;
-  btnSub.disabled = cur <= 0;
-  btnDel.disabled = cur <= 0;
-
-  CONFIG.QUICK_BUTTONS.forEach((n) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "quick-btn" + (cur === n ? " active" : "");
-    b.textContent = `${n}개`;
-    b.addEventListener("click", () => requestChangeCount(state.selectedDate, n));
-    quickRow.appendChild(b);
-  });
-}
-
-// 9. 오터치 방지 확인 후 변경 + 시트 자동 전송
-function applyCount(key, count) {
-  const safe = Math.max(0, Math.floor(count));
-  if (safe === 0) delete state.records[key];
-  else state.records[key] = safe;
-  saveRecordsLocal();
-  renderAll();
-  pushToSheet({ action: "set", date: key, count: safe });
-}
-
-function requestChangeCount(key, nextCount) {
-  if (!key) return;
-  const cur = Number(state.records[key] || 0);
-  const safeNext = Math.max(0, Math.floor(nextCount));
-
-  if (cur === safeNext) {
-    if (cur > 0) showToast(`이미 ${cur}개로 고정되어 있습니다.`);
-    return;
-  }
-
-  if (cur === 0 && safeNext > 0) {
-    applyCount(key, safeNext);
-    showToast(`${safeNext}개로 입력 및 고정되었습니다.`);
-    return;
-  }
-
-  const { m, d } = parseKey(key);
-  if (safeNext === 0) {
-    openConfirm(
-      "🗑",
-      "기록을 지우시겠습니까?",
-      `${m}월 ${d}일에 고정된 ${cur}개 기록을 삭제(0개)합니다.`,
-      "지우기",
-      "btn-red",
-      () => {
-        applyCount(key, 0);
-        showToast(`${m}월 ${d}일 기록을 삭제했습니다.`);
+    if (action === "set" || action === "setFee") {
+      const targetDate = String(body.date || "").trim();
+      if (!targetDate) return jsonResponse({ ok: false, error: "날짜 누락" });
+      if (action === "set") setDateValue(recordSheet, tz, targetDate, toAmount(body.count), nowStr);
+      else setDateValue(feeSheet, tz, targetDate, toAmount(body.amount), nowStr);
+    } else if (action === "resetMonth") {
+      const prefix = String(body.prefix || "").trim();
+      removeMonth(recordSheet, tz, prefix);
+      removeMonth(feeSheet, tz, prefix);
+    } else if (action === "resetAll") {
+      clearRows(recordSheet);
+      clearRows(feeSheet);
+    } else if (action === "setPrice") {
+      setSetting(settingSheet, "unitPrice", toAmount(body.unitPrice));
+    } else if (action === "setBaseFee") {
+      setSetting(settingSheet, "baseFee", toAmount(body.baseFee));
+    } else if (action === "replaceAll") {
+      replaceDateValues(recordSheet, body.records && typeof body.records === "object" ? body.records : {}, nowStr);
+      // 가사비가 함께 오지 않으면 기존 가사비 기록을 그대로 둠
+      if (body.fees && typeof body.fees === "object") replaceDateValues(feeSheet, body.fees, nowStr);
+      if (typeof body.unitPrice === "number" && body.unitPrice >= 0) {
+        setSetting(settingSheet, "unitPrice", Math.floor(body.unitPrice));
       }
-    );
-  } else {
-    openConfirm(
-      "🔒",
-      "바꾸시겠습니까?",
-      `${m}월 ${d}일 기록을\n${cur}개 → ${safeNext}개로 변경합니다.`,
-      "바꾸기",
-      "btn-blue",
-      () => {
-        applyCount(key, safeNext);
-        showToast(`${m}월 ${d}일이 ${safeNext}개로 변경되었습니다.`);
-      }
-    );
-  }
-}
-
-// 10. 확인 모달 제어
-function openConfirm(icon, title, msg, okText, okClass, onOk) {
-  document.getElementById("confirm-icon").textContent = icon;
-  document.getElementById("confirm-title").textContent = title;
-  document.getElementById("confirm-message").textContent = msg;
-  const okBtn = document.getElementById("btn-confirm-ok");
-  okBtn.textContent = okText;
-  okBtn.className = `full-btn ${okClass}`;
-  state.confirmAction = onOk;
-  document.getElementById("modal-confirm").classList.remove("hidden");
-}
-
-function closeConfirm() {
-  state.confirmAction = null;
-  document.getElementById("modal-confirm").classList.add("hidden");
-}
-
-// 11. 카톡 보고 생성
-function generateReport() {
-  const { total, list } = getMonthStats(state.viewYear, state.viewMonth);
-  const priceLine = state.unitPrice > 0 ? `\n예상 정산금: ${(total * state.unitPrice).toLocaleString("ko-KR")}원` : "";
-
-  if (state.reportMode === "simple") {
-    return `${state.viewMonth}월 총 ${total}개${priceLine}`;
-  }
-
-  const lines = [`[${state.viewMonth}월 방 개수 정리]`];
-  if (list.length === 0) lines.push("기록된 내역이 없습니다.");
-  else list.forEach((item) => lines.push(`${state.viewMonth}/${item.day}: ${item.count}개`));
-  lines.push("────────");
-  lines.push(`총 합계: ${total}개`);
-  if (state.unitPrice > 0) lines.push(`예상 정산금: ${(total * state.unitPrice).toLocaleString("ko-KR")}원`);
-  return lines.join("\n");
-}
-
-function updateReportUI() {
-  document.getElementById("tab-report-simple").className = "tab-btn" + (state.reportMode === "simple" ? " active" : "");
-  document.getElementById("tab-report-detail").className = "tab-btn" + (state.reportMode === "detail" ? " active" : "");
-  document.getElementById("report-preview-text").value = generateReport();
-}
-
-// 12. 이벤트 연결
-function bindEvents() {
-  document.getElementById("btn-capture-calendar").addEventListener("click", captureCalendarImage);
-  document.getElementById("btn-manual-sync").addEventListener("click", () => syncWithSheet(true));
-
-  window.addEventListener("online", () => {
-    if (safeStorage.get(CONFIG.DIRTY_KEY) === "true") syncWithSheet(false);
-  });
-
-  document.getElementById("btn-prev-month").addEventListener("click", () => {
-    state.viewMonth -= 1;
-    if (state.viewMonth < 1) { state.viewMonth = 12; state.viewYear -= 1; }
-    state.selectedDate = null;
-    renderAll();
-  });
-
-  document.getElementById("btn-next-month").addEventListener("click", () => {
-    state.viewMonth += 1;
-    if (state.viewMonth > 12) { state.viewMonth = 1; state.viewYear += 1; }
-    state.selectedDate = null;
-    renderAll();
-  });
-
-  document.getElementById("btn-today").addEventListener("click", () => {
-    const n = new Date();
-    state.viewYear = n.getFullYear();
-    state.viewMonth = n.getMonth() + 1;
-    state.selectedDate = todayKey();
-    renderAll();
-    showToast("오늘 날짜로 이동했습니다.");
-  });
-
-  document.getElementById("btn-add-one").addEventListener("click", () => {
-    if (!state.selectedDate) return;
-    requestChangeCount(state.selectedDate, Number(state.records[state.selectedDate] || 0) + 1);
-  });
-
-  document.getElementById("btn-sub-one").addEventListener("click", () => {
-    if (!state.selectedDate) return;
-    const cur = Number(state.records[state.selectedDate] || 0);
-    if (cur > 0) requestChangeCount(state.selectedDate, cur - 1);
-  });
-
-  document.getElementById("btn-clear-day").addEventListener("click", () => {
-    if (!state.selectedDate) return;
-    requestChangeCount(state.selectedDate, 0);
-  });
-
-  // 보고 모달
-  document.getElementById("btn-open-report").addEventListener("click", () => {
-    updateReportUI();
-    document.getElementById("modal-report").classList.remove("hidden");
-  });
-  document.getElementById("btn-close-report").addEventListener("click", () => {
-    document.getElementById("modal-report").classList.add("hidden");
-  });
-  document.getElementById("tab-report-simple").addEventListener("click", () => {
-    state.reportMode = "simple";
-    updateReportUI();
-  });
-  document.getElementById("tab-report-detail").addEventListener("click", () => {
-    state.reportMode = "detail";
-    updateReportUI();
-  });
-  document.getElementById("btn-copy-report").addEventListener("click", () => {
-    copyText(document.getElementById("report-preview-text").value, "복사 완료! 카톡에 붙여넣기 하세요");
-  });
-
-  // 초기화 모달
-  document.getElementById("btn-open-reset").addEventListener("click", () => {
-    document.getElementById("modal-reset").classList.remove("hidden");
-  });
-  document.getElementById("btn-close-reset").addEventListener("click", () => {
-    document.getElementById("modal-reset").classList.add("hidden");
-  });
-  document.getElementById("btn-reset-month").addEventListener("click", () => {
-    const y = state.viewYear, m = state.viewMonth;
-    document.getElementById("modal-reset").classList.add("hidden");
-    openConfirm(
-      "🗑",
-      `${y}년 ${m}월 초기화`,
-      `${y}년 ${m}월에 입력된 모든 기록을 지웁니다.`,
-      "지우기",
-      "btn-red",
-      () => {
-        const prefix = `${y}-${pad2(m)}-`;
-        Object.keys(state.records).forEach((k) => { if (k.startsWith(prefix)) delete state.records[k]; });
-        saveRecordsLocal();
-        renderAll();
-        pushToSheet({ action: "resetMonth", prefix });
-        showToast(`${m}월 기록이 초기화되었습니다.`);
-      }
-    );
-  });
-  document.getElementById("btn-reset-all").addEventListener("click", () => {
-    document.getElementById("modal-reset").classList.add("hidden");
-    openConfirm(
-      "⚠️",
-      "전체 기록 초기화",
-      "저장된 모든 달의 방 개수 기록을 지웁니다.\n이 작업은 되돌릴 수 없습니다.",
-      "전체 삭제",
-      "btn-red",
-      () => {
-        state.records = {};
-        saveRecordsLocal();
-        renderAll();
-        pushToSheet({ action: "resetAll" });
-        showToast("전체 기록이 초기화되었습니다.");
-      }
-    );
-  });
-
-  // 설정 모달
-  document.getElementById("btn-open-settings").addEventListener("click", () => {
-    document.getElementById("input-unit-price").value = state.unitPrice > 0 ? state.unitPrice : "";
-    document.getElementById("modal-settings").classList.remove("hidden");
-  });
-  document.getElementById("btn-close-settings").addEventListener("click", () => {
-    document.getElementById("modal-settings").classList.add("hidden");
-  });
-  document.getElementById("btn-save-price").addEventListener("click", () => {
-    const raw = document.getElementById("input-unit-price").value.trim();
-    const num = raw === "" ? 0 : Math.max(0, Math.floor(Number(raw)));
-    if (!Number.isFinite(num)) { showToast("올바른 숫자를 입력해 주세요."); return; }
-    state.unitPrice = num;
-    savePriceLocal();
-    renderSummary();
-    pushToSheet({ action: "setPrice", unitPrice: num });
-    showToast(num > 0 ? `단가 ${num.toLocaleString("ko-KR")}원이 저장되었습니다.` : "단가 표시가 해제되었습니다.");
-  });
-
-  document.getElementById("btn-backup-copy").addEventListener("click", () => {
-    copyText(JSON.stringify({ records: state.records, unitPrice: state.unitPrice }), "백업 코드가 복사되었습니다!");
-  });
-
-  document.getElementById("btn-restore-apply").addEventListener("click", () => {
-    const raw = document.getElementById("input-restore-json").value.trim();
-    if (!raw) { showToast("백업 코드를 먼저 붙여넣어 주세요."); return; }
-    try {
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.records !== "object") throw new Error("invalid");
-      state.records = parsed.records;
-      if (typeof parsed.unitPrice === "number" && parsed.unitPrice >= 0) {
-        state.unitPrice = Math.floor(parsed.unitPrice);
-        savePriceLocal();
-      }
-      saveRecordsLocal();
-      renderAll();
-      pushToSheet({ action: "replaceAll", records: state.records, unitPrice: state.unitPrice });
-      document.getElementById("input-restore-json").value = "";
-      document.getElementById("modal-settings").classList.add("hidden");
-      showToast("기록이 복원되었습니다!");
-    } catch (e) {
-      showToast("올바른 백업 코드가 아닙니다.");
+      if (toAmount(body.baseFee) > 0) setSetting(settingSheet, "baseFee", toAmount(body.baseFee));
+    } else {
+      return jsonResponse({ ok: false, error: "알 수 없는 요청" });
     }
-  });
+    setSetting(settingSheet, "initialized", "true");
 
-  // 확인 모달
-  document.getElementById("btn-confirm-cancel").addEventListener("click", closeConfirm);
-  document.getElementById("btn-confirm-ok").addEventListener("click", () => {
-    if (typeof state.confirmAction === "function") state.confirmAction();
-    closeConfirm();
-  });
-
-  // 바깥 배경 클릭 닫기
-  ["modal-report", "modal-reset", "modal-settings", "modal-confirm"].forEach((id) => {
-    document.getElementById(id).addEventListener("click", (e) => {
-      if (e.target.id === id) {
-        if (id === "modal-confirm") closeConfirm();
-        else document.getElementById(id).classList.add("hidden");
-      }
-    });
-  });
+    return jsonResponse({ ok: true, feeSupport: true });
+  } catch (err) {
+    return jsonResponse({ ok: false, error: err.message });
+  } finally {
+    lock.releaseLock();
+  }
 }
-
-// 13. 실행
-loadDataLocal();
-bindEvents();
-renderAll();
-syncWithSheet(false);
-</script>
-</body>
-</html>
