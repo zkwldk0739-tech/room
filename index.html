@@ -585,12 +585,23 @@ textarea { resize: none; line-height: 1.5; }
 
 .toast.show { opacity: 1; }
 
-/* 6. 휴대폰 한 화면에 세로로 다 들어오게 여백 줄임 (달력 바로 밑에 입력 칸이 붙음) */
-.app { min-height: 100dvh; }
-header { padding: 5px 12px; }
-.icon-btn { height: 34px; }
-.summary-wrap { padding: 5px 10px; }
-.summary-card { padding: 6px 12px; border-radius: 12px; }
+/* 6. 휴대폰 화면 높이에 맞춰 크기 자동 조절
+   --s: 버튼·여백 배율, --g: 달력 배율, --f: 글씨 배율 (fitScreen 함수가 계산) */
+:root { --s: 1; --g: 1; --f: 1; --line: #ece6ef; --plum: #7a5490; --plum-soft: #f6f1f8; --green: #3a7a5c; }
+body { min-height: 0; background: #f4f1f5; }
+.app { min-height: 100vh; min-height: 100svh; background: #fff; }
+
+header { padding: calc(4px * var(--s)) 12px; border-bottom: 0; }
+.month-title { font-size: calc(19px * var(--f)); min-width: calc(108px * var(--f)); white-space: nowrap; }
+.icon-btn { width: calc(34px * var(--f)); height: calc(33px * var(--s)); background: var(--plum-soft); color: var(--plum); }
+.small-btn { font-size: calc(13px * var(--f)); }
+header .small-btn { height: calc(33px * var(--s)); padding: 0 11px; white-space: nowrap; }
+header .btn-dark { background: var(--plum); }
+header .btn-light { background: var(--plum-soft); color: #5b4a66; }
+
+.summary-wrap { padding: 0 10px calc(4px * var(--s)); background: transparent; border-bottom: 0; }
+.summary-card { padding: calc(5px * var(--s)) 12px; border-radius: 16px; background: #fbf9fc; border-color: var(--line); }
+.summary-top { gap: 8px; }
 .summary-lines {
   display: grid;
   grid-template-columns: auto auto;
@@ -601,74 +612,115 @@ header { padding: 5px 12px; }
 .summary-line { display: contents; }
 /* 글자와 숫자를 같은 크기·굵기로 해서 줄을 맞춤 */
 .summary-line span, .summary-line strong {
-  font-size: 21px;
+  font-size: calc(21px * var(--f));
   font-weight: 900;
-  line-height: 1.3;
+  line-height: calc(28px * var(--s));
   letter-spacing: -0.3px;
   white-space: nowrap;
 }
-.capture-btn { padding: 9px 12px; }
 .summary-side { display: flex; flex-direction: column; gap: 4px; }
-.summary-side .capture-btn { padding: 6px 12px; }
-.sync-btn { padding: 4px 10px; white-space: nowrap; }
+.summary-side .capture-btn {
+  height: calc(31px * var(--s));
+  padding: 0 11px;
+  font-size: calc(14px * var(--f));
+  background: #fff;
+  color: var(--plum);
+  border-color: #dccbe6;
+}
+.sync-btn { height: calc(24px * var(--s)); padding: 0 10px; font-size: calc(12px * var(--f)); white-space: nowrap; background: transparent; }
 .sync-bar { margin-top: 4px; padding-top: 4px; }
 .sync-bar.ok { display: none; }
 .price-row { margin-top: 4px; padding-top: 4px; }
 
-main { padding: 3px 8px 0; flex: none; }
-.weekdays { padding-bottom: 3px; gap: 0 1px; }
-.calendar-grid { gap: 0 1px; padding-top: 1px; }
-.day-cell { min-height: 40px; padding: 1px 0; }
-.day-num { height: 20px; margin-bottom: 0; }
+main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
+.weekdays { padding: calc(3px * var(--g)) 0; gap: 0 1px; font-size: calc(13px * var(--g)); border-bottom-color: var(--line); }
+.calendar-grid { flex: 1; gap: 0 1px; padding-top: 1px; }
+.day-cell { min-height: calc(40px * var(--g)); padding: 1px 0; align-items: center; border-radius: 12px; }
+.day-cell:hover { background: transparent; }
+.day-cell.selected { border-color: var(--plum); background: var(--plum-soft); }
+.day-num { width: calc(24px * var(--g)); height: calc(20px * var(--g)); margin-bottom: 0; font-size: calc(14px * var(--g)); line-height: 1; }
+.day-num.today { background: var(--plum); font-size: calc(12.5px * var(--g)); }
 /* 개수와 금액: 같은 글씨 크기, 같은 시작 위치, 칸 가운데 */
-.day-cell { align-items: center; }
 .day-badges { display: grid; gap: 1px; width: max-content; }
 .room-badge, .room-badge.fee {
   width: auto;
   margin: 0;
   padding-left: 3px;
-  font-size: 13px;
+  font-size: calc(13px * var(--g));
   line-height: 1.1;
   letter-spacing: -0.5px;
   overflow: visible;
 }
+/* 화면에 여유가 있으면 모든 주의 높이를 똑같이 하고 옅은 줄로 구분 */
+.roomy .calendar-grid { grid-auto-rows: minmax(min-content, 1fr); }
+.roomy .day-cell { min-height: calc(20px * var(--g) + 28.6px * var(--g) + 9px); padding-top: 2px; }
 
-.input-panel { padding: 3px 10px 4px; border-top-width: 1px; }
-.selected-info { margin-bottom: 4px; }
-.btn-reset-open { padding: 6px 12px; }
-.item-box { padding: 6px 8px; margin-bottom: 5px; border-radius: 12px; }
-.item-head { margin-bottom: 4px; }
-.status-badge { padding: 2px 10px; }
-.quick-row { gap: 6px; margin: 5px 0 0; }
-.quick-btn { font-size: 16px; padding: 0; height: 40px; border-radius: 12px; }
+.input-panel { padding: calc(4px * var(--s)) 10px calc(6px * var(--s)); border-top: 1px solid var(--line); background: #fbf9fc; }
+.selected-info { margin-bottom: calc(4px * var(--s)); }
+.selected-left { flex: 1; white-space: nowrap; font-size: calc(16px * var(--f)); }
+.dot { background: var(--plum); }
+.status-badge {
+  height: calc(25px * var(--s));
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: calc(13px * var(--f));
+  background: #f3f4f6;
+  border-color: #e5e7eb;
+  color: #6b7280;
+}
+.btn-reset-open { height: calc(32px * var(--s)); padding: 0 11px; font-size: calc(13px * var(--f)); background: #fff; }
+.item-box { padding: calc(6px * var(--s)) 8px; margin-bottom: calc(5px * var(--s)); border-radius: 16px; background: #fff; border-color: var(--line); }
+.item-label { display: flex; align-items: center; height: 100%; font-size: calc(16px * var(--f)); font-weight: 800; line-height: 1; white-space: nowrap; }
+.sub-row, .fee-box {
+  display: grid;
+  grid-template-columns: calc(66px * var(--f)) repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: center;
+}
+.quick-row { gap: 6px; margin: calc(5px * var(--s)) 0 0; }
 .quick-btn, .sub-btn, .fee-edit, .btn-done {
   display: flex;
   align-items: center;
   justify-content: center;
   line-height: 1;
+  padding: 0;
+  border-radius: 12px;
 }
-.sub-row { gap: 6px; grid-template-columns: 66px repeat(3, minmax(0, 1fr)); align-items: center; }
-.item-label { display: flex; align-items: center; height: 100%; font-size: 16px; font-weight: 800; line-height: 1; white-space: nowrap; }
-.selected-info .btn-reset-open { margin-left: 0; }
-.selected-left { flex: 1; white-space: nowrap; }
-.sub-btn { padding: 0; height: 36px; }
-.fee-box { display: grid; grid-template-columns: 66px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.quick-btn { height: calc(38px * var(--s)); font-size: calc(16px * var(--f)); background: #f7f5f8; border: 1px solid #e6e0e9; }
+.sub-btn { height: calc(33px * var(--s)); font-size: calc(14px * var(--f)); }
 .fee-box .fee-row { display: contents; }
-.fee-box .fee-check { grid-column: span 2; line-height: 1; }
-.fee-box .fee-edit { height: 100%; padding: 0; }
-.fee-check { padding: 0 8px; height: 42px; gap: 8px; white-space: nowrap; border-radius: 12px; }
-.fee-check .box { width: 24px; height: 24px; font-size: 15px; }
-.fee-edit { padding: 0 10px; border-radius: 12px; }
-.btn-done { padding: 0; height: 42px; font-size: 16px; }
+.fee-box .fee-check { grid-column: span 2; }
+.fee-box .fee-edit { height: 100%; font-size: calc(14px * var(--f)); }
+.fee-check { padding: 0 8px; height: calc(38px * var(--s)); gap: 8px; white-space: nowrap; border-radius: 12px; line-height: 1; font-size: calc(16px * var(--f)); background: #f7f5f8; border-color: #e6e0e9; }
+.fee-check .box { width: calc(23px * var(--s)); height: calc(23px * var(--s)); font-size: calc(15px * var(--f)); }
+.btn-done { height: calc(40px * var(--s)); font-size: calc(17px * var(--f)); border-radius: 14px; background: var(--plum); }
+.btn-blue { background: var(--plum); }
+.btn-emerald { background: var(--green); }
 
-@media (max-height: 760px) {
-  header { padding: 3px 12px; }
-  .summary-wrap, .summary-card { padding-top: 3px; padding-bottom: 3px; }
-  .quick-btn { height: 37px; }
-  .sub-btn { height: 33px; }
-  .fee-check { height: 38px; }
-  .btn-done { height: 39px; }
+/* 초기화 직후 되돌리기 알림 */
+.undo-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(94vw, 440px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 16px;
+  background: #2f2536;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
+.undo-bar button { padding: 12px 16px; border-radius: 12px; background: #fff; color: var(--plum); font-size: 16px; font-weight: 900; white-space: nowrap; }
+.backup-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #e5e7eb; font-size: 13px; font-weight: 700; line-height: 1.4; }
+.backup-row small { color: #6b7280; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -825,6 +877,12 @@ main { padding: 3px 8px 0; flex: none; }
     </div>
 
     <div class="setting-card">
+      <div class="setting-title">초기화 자동 백업</div>
+      <p class="setting-desc">초기화하면 직전 기록이 이 폰에 자동으로 백업됩니다 (최근 3번). 되돌려도 그 뒤에 새로 입력한 날짜는 그대로 둡니다.</p>
+      <div id="backup-list"></div>
+    </div>
+
+    <div class="setting-card">
       <div class="setting-title">데이터 백업 / 복원</div>
       <p class="setting-desc">구글 시트에 자동 백업되며, 필요 시 수동 복사도 가능합니다.</p>
       <button id="btn-backup-copy" class="full-btn btn-dark" style="margin-bottom:10px;">📤 전체 기록 백업 코드 복사</button>
@@ -847,6 +905,12 @@ main { padding: 3px 8px 0; flex: none; }
   </div>
 </div>
 
+<!-- 초기화 직후 되돌리기 -->
+<div id="undo-bar" class="undo-bar hidden">
+  <span id="undo-text">초기화했습니다.</span>
+  <button id="btn-undo" type="button">↩ 되돌리기</button>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -862,6 +926,9 @@ const CONFIG = {
   DIRTY_KEY: "hotel_room_calendar_dirty_v1",
   FEES_KEY: "hotel_room_calendar_fees_v1",
   BASE_FEE_KEY: "hotel_room_calendar_base_fee_v1",
+  BACKUPS_KEY: "hotel_room_calendar_reset_backups_v1",
+  MAX_BACKUPS: 3,
+  UNDO_MS: 20000,
   DEFAULT_BASE_FEE: 70000,
   QUICK_BUTTONS: [1, 2, 3, 4, 5],
   WEEKDAYS: ["일", "월", "화", "수", "목", "금", "토"],
@@ -938,7 +1005,12 @@ function setSyncStatus(text, cls) {
   const btn = document.getElementById("btn-manual-sync");
   btn.textContent = cls === "sync-ok" ? "☁️ 저장됨 🔄" : busy ? "⏳ 저장 중" : "🔄 새로고침";
   btn.className = "sync-btn " + (cls || "");
-  if (!busy) document.getElementById("sync-bar").classList.toggle("ok", cls === "sync-ok");
+  const bar = document.getElementById("sync-bar");
+  const hide = cls === "sync-ok";
+  if (!busy && bar.classList.contains("ok") !== hide) {
+    bar.classList.toggle("ok", hide);
+    fitScreen();
+  }
 }
 
 async function fetchWithTimeout(url, options = {}) {
@@ -1338,6 +1410,38 @@ function renderAll() {
   renderSummary();
   renderCalendar();
   renderInputPanel();
+  fitScreen();
+}
+
+// 화면 높이를 꽉 채우는 가장 큰 크기를 찾음 (작은 폰에서는 기본 크기)
+function fitScreen() {
+  const app = document.querySelector(".app");
+  const root = document.documentElement.style;
+  const screenH = window.innerHeight;
+  const widthRatio = Math.min(window.innerWidth, 480) / 360;
+  const setScale = (x) => {
+    root.setProperty("--s", x.toFixed(3));
+    root.setProperty("--g", Math.min(1 + (x - 1) * 1.4, Math.max(1, widthRatio * 1.08)).toFixed(3));
+    root.setProperty("--f", Math.max(0.88, Math.min(x, widthRatio)).toFixed(3));
+  };
+  const fits = (x) => { setScale(x); return app.offsetHeight <= screenH; };
+
+  app.style.minHeight = "0";
+  app.classList.add("roomy");
+  if (fits(1)) {
+    let low = 1;
+    let high = 1.4;
+    for (let i = 0; i < 7; i++) {
+      const mid = (low + high) / 2;
+      if (fits(mid)) low = mid;
+      else high = mid;
+    }
+    setScale(low);
+  } else {
+    app.classList.remove("roomy");
+    setScale(1);
+  }
+  app.style.minHeight = `${screenH}px`;
 }
 
 function renderSummary() {
@@ -1636,6 +1740,101 @@ function requestChangeCount(key, nextCount) {
   }
 }
 
+// 9-1. 초기화 자동 백업 / 되돌리기
+function loadBackups() {
+  try {
+    const list = JSON.parse(safeStorage.get(CONFIG.BACKUPS_KEY) || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+// test에 맞는 날짜만 지우고, 지운 것은 먼저 백업함
+function resetWithBackup(title, test, payload) {
+  const pick = (src) => Object.fromEntries(Object.entries(src).filter(([k]) => test(k)));
+  const records = pick(state.records);
+  const fees = pick(state.fees);
+  if (Object.keys(records).length + Object.keys(fees).length === 0) {
+    showToast("지울 기록이 없습니다.");
+    return;
+  }
+  const backup = { id: Date.now(), title, records, fees };
+  safeStorage.set(CONFIG.BACKUPS_KEY, JSON.stringify([backup, ...loadBackups()].slice(0, CONFIG.MAX_BACKUPS)));
+
+  Object.keys(records).forEach((k) => delete state.records[k]);
+  Object.keys(fees).forEach((k) => delete state.fees[k]);
+  saveFeesLocal();
+  saveRecordsLocal();
+  renderAll();
+  pushToSheet(payload);
+  showUndoBar(backup);
+}
+
+let undoTimer = null;
+function hideUndoBar() {
+  clearTimeout(undoTimer);
+  document.getElementById("undo-bar").classList.add("hidden");
+}
+
+function showUndoBar(backup) {
+  clearTimeout(undoTimer);
+  document.getElementById("undo-text").textContent = `${backup.title} 초기화했습니다.`;
+  document.getElementById("btn-undo").onclick = () => restoreBackup(backup);
+  document.getElementById("undo-bar").classList.remove("hidden");
+  undoTimer = setTimeout(hideUndoBar, CONFIG.UNDO_MS);
+}
+
+// 백업을 되살림. 초기화 뒤에 새로 입력한 날짜는 덮어쓰지 않음
+function restoreBackup(backup) {
+  state.records = { ...backup.records, ...state.records };
+  state.fees = { ...backup.fees, ...state.fees };
+  saveFeesLocal();
+  saveRecordsLocal();
+  hideUndoBar();
+  renderAll();
+  pushToSheet(fullPayload());
+  showToast(`${backup.title} 기록을 되돌렸습니다.`);
+}
+
+function renderBackupList() {
+  const box = document.getElementById("backup-list");
+  box.innerHTML = "";
+  const list = loadBackups();
+  if (list.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "setting-desc";
+    empty.style.margin = "0";
+    empty.textContent = "아직 백업이 없습니다.";
+    box.appendChild(empty);
+    return;
+  }
+  list.forEach((backup) => {
+    const row = document.createElement("div");
+    row.className = "backup-row";
+    const at = new Date(backup.id);
+    const count = Object.values(backup.records).reduce((a, b) => a + Number(b), 0);
+    const fee = Object.values(backup.fees).reduce((a, b) => a + Number(b), 0);
+    const text = document.createElement("div");
+    text.textContent = `${backup.title} · 빨래 ${count}개, 가사비 ${formatWon(fee)}`;
+    const when = document.createElement("small");
+    when.style.display = "block";
+    when.textContent = `${at.getMonth() + 1}월 ${at.getDate()}일 ${pad2(at.getHours())}:${pad2(at.getMinutes())}에 초기화`;
+    text.appendChild(when);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "small-btn btn-blue";
+    btn.style.whiteSpace = "nowrap";
+    btn.textContent = "되돌리기";
+    btn.addEventListener("click", () => {
+      document.getElementById("modal-settings").classList.add("hidden");
+      restoreBackup(backup);
+    });
+    row.append(text, btn);
+    box.appendChild(row);
+  });
+}
+
 // 10. 확인 모달 제어
 function openConfirm(icon, title, msg, okText, okClass, onOk) {
   document.getElementById("confirm-icon").textContent = icon;
@@ -1693,6 +1892,14 @@ function bindEvents() {
     if (!typing) goToday();
     syncWithSheet(false);
   };
+  let lastW = window.innerWidth;
+  window.addEventListener("resize", () => {
+    // 금액 입력 중 키보드가 올라온 것은 무시
+    const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
+    if (typing && lastW === window.innerWidth) return;
+    lastW = window.innerWidth;
+    fitScreen();
+  });
   document.addEventListener("visibilitychange", moveIfNewDay);
   window.addEventListener("pageshow", moveIfNewDay);
   window.addEventListener("focus", moveIfNewDay);
@@ -1748,8 +1955,8 @@ function bindEvents() {
 
   // 초기화 모달
   const archiveNote = () => state.archive
-    ? "구글 시트의 '지운기록' 탭에는 남습니다."
-    : "구글 시트에서도 함께 지워집니다.";
+    ? "자동으로 백업되어 되돌릴 수 있고, 구글 시트의 '지운기록' 탭에도 남습니다."
+    : "이 폰에 자동으로 백업되어 되돌릴 수 있습니다.";
   document.getElementById("btn-open-reset").addEventListener("click", () => {
     document.getElementById("reset-desc").textContent = `초기화할 범위를 선택해 주세요. ${archiveNote()}`;
     document.getElementById("modal-reset").classList.remove("hidden");
@@ -1768,13 +1975,7 @@ function bindEvents() {
       "btn-red",
       () => {
         const prefix = `${y}-${pad2(m)}-`;
-        Object.keys(state.records).forEach((k) => { if (k.startsWith(prefix)) delete state.records[k]; });
-        Object.keys(state.fees).forEach((k) => { if (k.startsWith(prefix)) delete state.fees[k]; });
-        saveFeesLocal();
-        saveRecordsLocal();
-        renderAll();
-        pushToSheet({ action: "resetMonth", prefix });
-        showToast(`${m}월 기록이 초기화되었습니다.`);
+        resetWithBackup(`${y}년 ${m}월`, (k) => k.startsWith(prefix), { action: "resetMonth", prefix });
       }
     );
   });
@@ -1787,13 +1988,7 @@ function bindEvents() {
       "전체 삭제",
       "btn-red",
       () => {
-        state.records = {};
-        state.fees = {};
-        saveFeesLocal();
-        saveRecordsLocal();
-        renderAll();
-        pushToSheet({ action: "resetAll" });
-        showToast("전체 기록이 초기화되었습니다.");
+        resetWithBackup("전체 기록", () => true, { action: "resetAll" });
       }
     );
   });
@@ -1802,6 +1997,7 @@ function bindEvents() {
   document.getElementById("btn-open-settings").addEventListener("click", () => {
     document.getElementById("input-unit-price").value = state.unitPrice > 0 ? state.unitPrice : "";
     setWonInputs("base-fee", state.baseFee);
+    renderBackupList();
     document.getElementById("modal-settings").classList.remove("hidden");
   });
   document.getElementById("btn-close-settings").addEventListener("click", () => {
