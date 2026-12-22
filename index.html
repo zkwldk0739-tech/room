@@ -111,24 +111,20 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
   gap: 10px;
 }
 
-.summary-label {
-  font-size: 13px;
-  font-weight: 700;
-  color: #6b7280;
-  margin-bottom: 2px;
+.summary-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 800;
+  margin-top: 4px;
 }
 
-.summary-total {
-  font-size: 32px;
-  font-weight: 900;
-  color: #1e3a8a;
-  line-height: 1.1;
-}
+.summary-line strong { font-size: 24px; font-weight: 900; line-height: 1.15; }
 
-.summary-total span {
-  font-size: 18px;
-  margin-left: 2px;
-}
+/* 빨래 = 자주색, 가사비 = 초록색 (글자와 숫자 같은 색, 토·일 색과 겹치지 않게) */
+.c-laundry { color: #7a5490; }
+.c-fee { color: #3a7a5c; }
 
 .capture-btn {
   background: #eff6ff;
@@ -179,30 +175,15 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .price-row .val { color: #059669; font-size: 16px; font-weight: 800; }
 
-.action-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 8px;
-  margin-top: 10px;
-}
-
-.btn-kakao {
-  background: #fbbf24;
-  color: #111827;
-  font-size: 15px;
-  font-weight: 800;
-  padding: 12px;
-  border-radius: 14px;
-}
-
 .btn-reset-open {
   background: #fee2e2;
   color: #b91c1c;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
-  padding: 12px 14px;
-  border-radius: 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
   border: 1px solid #fecaca;
+  white-space: nowrap;
 }
 
 /* 3. 달력 영역 */
@@ -233,8 +214,8 @@ main {
 }
 
 .day-cell {
-  min-height: 58px;
-  padding: 5px 4px;
+  min-height: 72px;
+  padding: 5px 2px;
   border-radius: 10px;
   background: transparent;
   border: 2px solid transparent;
@@ -273,16 +254,26 @@ main {
 }
 
 .room-badge {
-  border-left: 3px solid #38bdf8;
+  border-left: 3px solid #b99bcb;
   padding-left: 4px;
   font-size: 12px;
   font-weight: 800;
-  color: #111827;
+  color: #7a5490;
   line-height: 1.15;
   width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.room-badge.fee {
+  border-left-color: #8fc3a8;
+  padding-left: 3px;
+  font-size: 11px;
+  letter-spacing: -0.5px;
+  text-overflow: clip;
+  color: #3a7a5c;
+  margin-top: 3px;
 }
 
 /* 4. 입력 패널 */
@@ -358,9 +349,9 @@ main {
 }
 
 .quick-btn.active {
-  background: #2563eb;
+  background: #7a5490;
   color: #fff;
-  border-color: #1d4ed8;
+  border-color: #7a5490;
 }
 
 .sub-row {
@@ -376,9 +367,93 @@ main {
   font-weight: 800;
 }
 
-.btn-plus { background: #e0f2fe; color: #0c4a6e; border: 1px solid #bae6fd; }
+.btn-plus { background: #f4eef7; color: #7a5490; border: 1px solid #dccbe6; }
 .btn-minus { background: #f3f4f6; color: #1f2937; border: 1px solid #e5e7eb; }
 .btn-del { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+.item-box {
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 10px;
+}
+
+.item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.fee-row { display: flex; align-items: stretch; gap: 8px; }
+
+.fee-check {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f3f4f6;
+  border: 2px solid #e5e7eb;
+  color: #374151;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.fee-check .box {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 2px solid #9ca3af;
+  background: #fff;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fee-check.on { background: #f0f7f3; border-color: #8fc3a8; color: #3a7a5c; }
+.fee-check.on .box { background: #3a7a5c; border-color: #3a7a5c; }
+
+.fee-edit {
+  padding: 0 14px;
+  border-radius: 14px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.btn-done { background: #111827; color: #fff; font-size: 17px; padding: 15px; border-radius: 14px; }
+
+.price-input-row .won-input {
+  border: 2px solid #d1d5db;
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-family: inherit;
+  font-size: 22px;
+  font-weight: 900;
+  text-align: center;
+  color: #111827;
+  background: #fff;
+}
+
+.price-input-row .won-input:focus { outline: none; border-color: #059669; }
+.won-unit { font-size: 16px; font-weight: 800; white-space: nowrap; }
+.setting-card .won-input { font-size: 18px; padding: 8px 4px; }
+
+.amount-preview { min-height: 34px; margin: 14px 0; font-size: 26px; font-weight: 900; text-align: center; color: #3a7a5c; }
 
 /* 5. 모달 공통 */
 .hidden { display: none !important; }
@@ -421,31 +496,6 @@ main {
   color: #4b5563;
   font-size: 16px;
   font-weight: 800;
-}
-
-.tab-group {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-  background: #f3f4f6;
-  padding: 5px;
-  border-radius: 14px;
-  margin-bottom: 12px;
-}
-
-.tab-btn {
-  padding: 9px;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 800;
-  background: transparent;
-  color: #4b5563;
-}
-
-.tab-btn.active {
-  background: #fff;
-  color: #1d4ed8;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 textarea, input[type="number"] {
@@ -534,6 +584,60 @@ textarea { resize: none; line-height: 1.5; }
 }
 
 .toast.show { opacity: 1; }
+
+/* 6. 휴대폰 한 화면에 세로로 다 들어오게 여백 줄임 (남는 높이는 달력이 채움) */
+.app { min-height: 100dvh; }
+header { padding: 5px 12px; }
+.icon-btn { height: 34px; }
+.summary-wrap { padding: 5px 10px; }
+.summary-card { padding: 6px 12px; border-radius: 12px; }
+.summary-line { margin-top: 0; }
+.capture-btn { padding: 9px 12px; }
+.summary-side { display: flex; flex-direction: column; gap: 4px; }
+.summary-side .capture-btn { padding: 6px 12px; }
+.sync-btn { padding: 4px 10px; white-space: nowrap; }
+.sync-bar { margin-top: 4px; padding-top: 4px; }
+.sync-bar.ok { display: none; }
+.price-row { margin-top: 4px; padding-top: 4px; }
+
+main { padding: 4px 8px 2px; display: flex; flex-direction: column; }
+.weekdays { padding-bottom: 3px; }
+.calendar-grid { flex: 1; gap: 1px 2px; padding-top: 2px; grid-auto-rows: auto; align-content: stretch; }
+.day-cell { min-height: 42px; padding: 1px; }
+.day-num { height: 21px; margin-bottom: 1px; }
+.room-badge { font-size: 13px; line-height: 1.1; }
+.room-badge.fee { font-size: 12px; letter-spacing: -0.8px; padding-left: 2px; margin-top: 1px; }
+
+.input-panel { padding: 5px 10px 6px; }
+.selected-info { margin-bottom: 4px; }
+.btn-reset-open { padding: 6px 12px; }
+.item-box { padding: 6px 8px; margin-bottom: 5px; border-radius: 12px; }
+.item-head { margin-bottom: 4px; }
+.status-badge { padding: 2px 10px; }
+.quick-row { gap: 6px; margin: 5px 0 0; }
+.quick-btn { font-size: 16px; padding: 0; height: 40px; border-radius: 12px; }
+.sub-row { gap: 6px; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: center; }
+.item-label { font-size: 16px; font-weight: 800; white-space: nowrap; margin-right: 4px; }
+.selected-info .btn-reset-open { margin-left: 0; }
+.selected-left { flex: 1; white-space: nowrap; }
+.sub-btn { padding: 0; height: 36px; }
+.fee-box { display: flex; align-items: center; gap: 8px; }
+.fee-box .item-head { margin: 0; white-space: nowrap; }
+.fee-box .fee-row { flex: 1; min-width: 0; }
+.fee-check { padding: 0 8px; height: 42px; gap: 8px; white-space: nowrap; border-radius: 12px; }
+.fee-check .box { width: 24px; height: 24px; font-size: 15px; }
+.fee-edit { padding: 0 10px; border-radius: 12px; }
+.btn-done { padding: 0; height: 42px; font-size: 16px; }
+
+@media (max-height: 700px) {
+  header { padding: 3px 12px; }
+  .summary-wrap, .summary-card { padding-top: 3px; padding-bottom: 3px; }
+  .day-cell { min-height: 40px; }
+  .quick-btn { height: 37px; }
+  .sub-btn { height: 33px; }
+  .fee-check { height: 38px; }
+  .btn-done { height: 39px; }
+}
 </style>
 </head>
 <body>
@@ -556,10 +660,13 @@ textarea { resize: none; line-height: 1.5; }
     <div class="summary-card">
       <div class="summary-top">
         <div>
-          <div class="summary-label">이번 달 총합</div>
-          <div class="summary-total"><strong id="summary-total-rooms">0</strong><span>개</span></div>
+          <div class="summary-line c-laundry">1. 빨래 <strong id="summary-total-rooms">0개</strong></div>
+          <div class="summary-line c-fee">2. 가사비 <strong id="summary-total-fee">0원</strong></div>
         </div>
-        <button id="btn-capture-calendar" class="capture-btn" type="button">📸 달력 캡처</button>
+        <div class="summary-side">
+          <button id="btn-capture-calendar" class="capture-btn" type="button">📸 달력 캡처</button>
+          <button id="btn-manual-sync" class="sync-btn" type="button">🔄 새로고침</button>
+        </div>
       </div>
 
       <div id="summary-price-row" class="price-row hidden">
@@ -567,15 +674,9 @@ textarea { resize: none; line-height: 1.5; }
         <span id="summary-total-price" class="val">0원</span>
       </div>
 
-      <div class="sync-bar">
+      <div id="sync-bar" class="sync-bar ok">
         <span id="sync-status-text">⏳ 시트 연결 확인 중...</span>
-        <button id="btn-manual-sync" class="sync-btn" type="button">🔄 새로고침</button>
       </div>
-    </div>
-
-    <div class="action-row">
-      <button id="btn-open-report" class="btn-kakao">📋 카톡 보고 문구 복사</button>
-      <button id="btn-open-reset" class="btn-reset-open">🗑 초기화</button>
     </div>
   </section>
 
@@ -601,31 +702,49 @@ textarea { resize: none; line-height: 1.5; }
         <span id="selected-date-label">날짜를 선택하세요</span>
       </div>
       <span id="selected-count-badge" class="status-badge idle">선택 안 됨</span>
+      <button id="btn-open-reset" class="btn-reset-open" type="button">🗑 초기화</button>
     </div>
 
-    <div id="quick-buttons-row" class="quick-row"></div>
-
-    <div class="sub-row">
-      <button id="btn-add-one" class="sub-btn btn-plus">+1 추가</button>
-      <button id="btn-sub-one" class="sub-btn btn-minus">-1 빼기</button>
-      <button id="btn-clear-day" class="sub-btn btn-del">삭제 (0개)</button>
+    <div class="item-box">
+      <div class="sub-row">
+        <span class="item-label c-laundry">1. 빨래</span>
+        <button id="btn-add-one" class="sub-btn btn-plus">+1 추가</button>
+        <button id="btn-sub-one" class="sub-btn btn-minus">-1 빼기</button>
+        <button id="btn-clear-day" class="sub-btn btn-del">삭제</button>
+      </div>
+      <div id="quick-buttons-row" class="quick-row"></div>
     </div>
+
+    <div class="item-box fee-box">
+      <div class="item-head"><span class="c-fee">2. 가사비</span></div>
+      <div class="fee-row">
+        <button id="btn-fee-check" class="fee-check" type="button" role="checkbox" aria-checked="false">
+          <span class="box" aria-hidden="true">✓</span>
+          <span id="fee-check-label">있으면 체크</span>
+        </button>
+        <button id="btn-fee-edit" class="fee-edit" type="button">금액 수정</button>
+      </div>
+    </div>
+
+    <button id="btn-done" class="full-btn btn-done" type="button">완료</button>
   </section>
 </div>
 
-<!-- 5. 카톡 보고 모달 -->
-<div id="modal-report" class="modal-overlay hidden">
+<!-- 가사비 금액 변경 모달 -->
+<div id="modal-fee" class="modal-overlay hidden">
   <div class="modal-box">
     <div class="modal-head">
-      <h2>📋 카톡 보고 문구</h2>
-      <button id="btn-close-report" class="close-btn">✕</button>
+      <h2 id="fee-modal-title">가사비 금액 수정</h2>
+      <button id="btn-close-fee" class="close-btn" aria-label="닫기">✕</button>
     </div>
-    <div class="tab-group">
-      <button id="tab-report-simple" class="tab-btn active">간단 보고</button>
-      <button id="tab-report-detail" class="tab-btn">날짜별 상세 보고</button>
+    <div class="price-input-row">
+      <input id="fee-man" class="won-input" type="text" inputmode="numeric" autocomplete="off" aria-label="가사비 만 단위" placeholder="0" />
+        <span class="won-unit">만</span>
+        <input id="fee-chun" class="won-input" type="text" inputmode="numeric" autocomplete="off" aria-label="가사비 천 단위" placeholder="0" />
+        <span class="won-unit">천원</span>
     </div>
-    <textarea id="report-preview-text" readonly rows="8" style="margin-bottom:12px;"></textarea>
-    <button id="btn-copy-report" class="full-btn btn-kakao">📋 문구 복사하기</button>
+    <div id="fee-preview" class="amount-preview"></div>
+    <button id="btn-save-fee" class="full-btn btn-emerald">이 금액으로 저장</button>
   </div>
 </div>
 
@@ -638,8 +757,8 @@ textarea { resize: none; line-height: 1.5; }
     </div>
     <p class="setting-desc" style="font-size:13px;margin-bottom:14px;">초기화할 범위를 선택해 주세요. 지운 기록은 되돌릴 수 없습니다.</p>
     <div style="display:grid;gap:8px;">
-      <button id="btn-reset-month" class="full-btn btn-red">이번 달 기록만 지우기</button>
-      <button id="btn-reset-all" class="full-btn btn-dark">전체 기록 모두 지우기</button>
+      <button id="btn-reset-month" class="full-btn btn-red">이번 달 기록만 지우기 (빨래·가사비)</button>
+      <button id="btn-reset-all" class="full-btn btn-dark">전체 기록 모두 지우기 (빨래·가사비)</button>
     </div>
   </div>
 </div>
@@ -659,6 +778,18 @@ textarea { resize: none; line-height: 1.5; }
         <input id="input-unit-price" type="number" inputmode="numeric" min="0" step="100" placeholder="예: 15000" />
         <span style="font-weight:800;">원</span>
         <button id="btn-save-price" class="small-btn btn-blue">저장</button>
+      </div>
+    </div>
+
+    <div class="setting-card">
+      <label for="base-fee-man">기본 가사비 (원)</label>
+      <p class="setting-desc">가사비를 체크하면 바로 입력되는 금액입니다. 바꿔도 지난 기록은 그대로입니다.</p>
+      <div class="price-input-row">
+        <input id="base-fee-man" class="won-input" type="text" inputmode="numeric" autocomplete="off" aria-label="기본 가사비 만 단위" placeholder="0" />
+        <span class="won-unit">만</span>
+        <input id="base-fee-chun" class="won-input" type="text" inputmode="numeric" autocomplete="off" aria-label="기본 가사비 천 단위" placeholder="0" />
+        <span class="won-unit">천원</span>
+        <button id="btn-save-base-fee" class="small-btn btn-blue">저장</button>
       </div>
     </div>
 
@@ -698,16 +829,19 @@ const CONFIG = {
   PRICE_KEY: "hotel_room_calendar_unit_price_v1",
   INIT_KEY: "hotel_room_calendar_initialized_v1",
   DIRTY_KEY: "hotel_room_calendar_dirty_v1",
+  FEES_KEY: "hotel_room_calendar_fees_v1",
+  BASE_FEE_KEY: "hotel_room_calendar_base_fee_v1",
+  DEFAULT_BASE_FEE: 70000,
   QUICK_BUTTONS: [1, 2, 3, 4, 5],
   WEEKDAYS: ["일", "월", "화", "수", "목", "금", "토"],
   TOAST_MS: 2200,
   CAPTURE: {
     WIDTH: 900,
     PADDING: 44,
-    HEADER_H: 112,
+    HEADER_H: 116,
     PRICE_H: 36,
     WEEKDAY_H: 50,
-    CELL_H: 116,
+    CELL_H: 146,
     FONT_FAMILY: '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif'
   },
   INITIAL_DATA: {
@@ -750,8 +884,10 @@ const state = {
   viewMonth: now.getMonth() + 1,
   selectedDate: dateKey(now.getFullYear(), now.getMonth() + 1, now.getDate()),
   records: {},
+  fees: {},
+  feesKnown: false,
+  baseFee: CONFIG.DEFAULT_BASE_FEE,
   unitPrice: 0,
-  reportMode: "simple",
   confirmAction: null
 };
 
@@ -765,6 +901,12 @@ function setSyncStatus(text, cls) {
   const el = document.getElementById("sync-status-text");
   el.textContent = text;
   el.className = cls || "";
+  // 정상일 때는 버튼에 짧게만 표시하고, 문제가 있을 때만 안내 줄을 펼침
+  const busy = text.startsWith("🔄");
+  const btn = document.getElementById("btn-manual-sync");
+  btn.textContent = cls === "sync-ok" ? "☁️ 저장됨 🔄" : busy ? "⏳ 저장 중" : "🔄 새로고침";
+  btn.className = "sync-btn " + (cls || "");
+  if (!busy) document.getElementById("sync-bar").classList.toggle("ok", cls === "sync-ok");
 }
 
 async function fetchWithTimeout(url, options = {}) {
@@ -777,67 +919,110 @@ async function fetchWithTimeout(url, options = {}) {
   }
 }
 
-async function pushToSheet(payload) {
-  if (!isSyncConfigured()) {
-    setSyncStatus("⚙️ 시트 URL 미설정 (폰에만 저장됨)", "sync-warn");
-    return false;
-  }
+// 시트 통신은 한 번에 하나씩 순서대로 처리 (빠르게 연속으로 눌러도 기록이 섞이지 않게)
+let syncQueue = Promise.resolve();
+let changeSeq = 0;
+let needFullPush = safeStorage.get(CONFIG.DIRTY_KEY) === "true";
+
+function enqueueSync(task) {
+  const run = syncQueue.then(task, task);
+  syncQueue = run.catch(() => {});
+  return run;
+}
+
+function fullPayload() {
+  const payload = {
+    action: "replaceAll",
+    records: state.records,
+    unitPrice: state.unitPrice,
+    baseFee: state.baseFee
+  };
+  if (state.feesKnown) payload.fees = state.fees;
+  return payload;
+}
+
+async function sendToSheet(payload) {
+  const seq = changeSeq;
   setSyncStatus("🔄 시트에 저장 중...", "sync-warn");
   try {
     const res = await fetchWithTimeout(CONFIG.SYNC_API_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(needFullPush ? fullPayload() : payload)
     });
     const data = await res.json();
     if (!data || !data.ok) throw new Error(data && data.error ? data.error : "저장 실패");
-    safeStorage.remove(CONFIG.DIRTY_KEY);
+    if (!data.feeSupport) {
+      // 시트 쪽 코드가 예전 버전이면 가사비가 저장되지 않으므로 미전송으로 남겨 둠
+      needFullPush = true;
+      setSyncStatus("⚠️ Apps Script 새 버전 배포 필요 (폰에 저장됨)", "sync-err");
+      return false;
+    }
+    needFullPush = false;
+    if (seq === changeSeq) safeStorage.remove(CONFIG.DIRTY_KEY);
     setSyncStatus("☁️ 구글 시트 저장됨", "sync-ok");
     return true;
   } catch (e) {
-    safeStorage.set(CONFIG.DIRTY_KEY, "true");
+    needFullPush = true;
     setSyncStatus("📴 오프라인 (폰에 저장됨 · 연결 시 자동 전송)", "sync-err");
     return false;
   }
 }
 
-async function syncWithSheet(showFeedback = false) {
+function pushToSheet(payload) {
   if (!isSyncConfigured()) {
     setSyncStatus("⚙️ 시트 URL 미설정 (폰에만 저장됨)", "sync-warn");
-    return;
+    return Promise.resolve(false);
+  }
+  changeSeq += 1;
+  safeStorage.set(CONFIG.DIRTY_KEY, "true");
+  return enqueueSync(() => sendToSheet(payload));
+}
+
+function syncWithSheet(showFeedback = false) {
+  if (!isSyncConfigured()) {
+    setSyncStatus("⚙️ 시트 URL 미설정 (폰에만 저장됨)", "sync-warn");
+    return Promise.resolve();
+  }
+  return enqueueSync(() => runSync(showFeedback));
+}
+
+async function runSync(showFeedback) {
+  if (needFullPush) {
+    const ok = await sendToSheet(fullPayload());
+    if (!ok) {
+      if (showFeedback) showToast("아직 시트에 전송하지 못했습니다. 기록은 폰에 있습니다.");
+      return;
+    }
   }
 
-  if (safeStorage.get(CONFIG.DIRTY_KEY) === "true") {
-    const ok = await pushToSheet({
-      action: "replaceAll",
-      records: state.records,
-      unitPrice: state.unitPrice
-    });
-    if (ok && showFeedback) showToast("미전송 기록을 시트에 반영했습니다.");
-    return;
-  }
-
+  const seq = changeSeq;
   setSyncStatus("🔄 시트 동기화 중...", "sync-warn");
   try {
     const res = await fetchWithTimeout(CONFIG.SYNC_API_URL, { method: "GET" });
     const data = await res.json();
     if (!data || !data.ok) throw new Error("조회 실패");
 
+    // 불러오는 동안 새로 입력했으면 화면 기록을 덮어쓰지 않음
+    if (seq !== changeSeq) return;
+
     if (data.initialized) {
       state.records = data.records || {};
       state.unitPrice = typeof data.unitPrice === "number" ? data.unitPrice : 0;
+      if (data.feeSupport) {
+        state.fees = data.fees || {};
+        if (data.baseFee > 0) state.baseFee = data.baseFee;
+        saveFeesLocal();
+      }
       saveRecordsLocal();
       savePriceLocal();
       renderAll();
-      setSyncStatus("☁️ 구글 시트 동기화됨", "sync-ok");
+      if (data.feeSupport) setSyncStatus("☁️ 구글 시트 동기화됨", "sync-ok");
+      else setSyncStatus("⚠️ Apps Script 새 버전 배포 필요", "sync-err");
       if (showFeedback) showToast("최신 기록을 불러왔습니다.");
     } else {
-      await pushToSheet({
-        action: "replaceAll",
-        records: state.records,
-        unitPrice: state.unitPrice
-      });
-      if (showFeedback) showToast("초기 기록을 구글 시트에 저장했습니다.");
+      const ok = await sendToSheet(fullPayload());
+      if (ok && showFeedback) showToast("초기 기록을 구글 시트에 저장했습니다.");
     }
   } catch (e) {
     setSyncStatus("📴 오프라인 (폰 기록 표시 중)", "sync-err");
@@ -867,6 +1052,27 @@ function loadDataLocal() {
     const p = Number(price);
     state.unitPrice = Number.isFinite(p) && p >= 0 ? Math.floor(p) : 0;
   }
+
+  const feesRaw = safeStorage.get(CONFIG.FEES_KEY);
+  if (feesRaw) {
+    try {
+      const parsedFees = JSON.parse(feesRaw);
+      if (parsedFees && typeof parsedFees === "object") {
+        state.fees = parsedFees;
+        state.feesKnown = true;
+      }
+    } catch (e) {
+      state.fees = {};
+    }
+  }
+  const base = Number(safeStorage.get(CONFIG.BASE_FEE_KEY));
+  if (Number.isFinite(base) && base > 0) state.baseFee = Math.floor(base);
+}
+
+function saveFeesLocal() {
+  state.feesKnown = true;
+  safeStorage.set(CONFIG.FEES_KEY, JSON.stringify(state.fees));
+  safeStorage.set(CONFIG.BASE_FEE_KEY, String(state.baseFee));
 }
 
 function saveRecordsLocal() {
@@ -917,15 +1123,20 @@ async function copyText(text, msg) {
 function getMonthStats(y, m) {
   const days = new Date(y, m, 0).getDate();
   let total = 0;
-  const list = [];
+  let feeTotal = 0;
   for (let d = 1; d <= days; d++) {
     const c = Number(state.records[dateKey(y, m, d)] || 0);
-    if (c > 0) {
-      total += c;
-      list.push({ day: d, count: c });
-    }
+    const f = Number(state.fees[dateKey(y, m, d)] || 0);
+    total += c;
+    feeTotal += f;
   }
-  return { total, list };
+  return { total, feeTotal };
+}
+
+function formatWon(n) { return `${Number(n).toLocaleString("ko-KR")}원`; }
+// 70000 → 7만, 75000 → 7.5만, 75500 → 75,500
+function shortWon(n) {
+  return n >= 10000 && n % 1000 === 0 ? `${n / 10000}만` : Number(n).toLocaleString("ko-KR");
 }
 
 // 7. 달력 고화질 이미지 캡처 (공유 / 다운로드)
@@ -944,7 +1155,7 @@ async function captureCalendarImage() {
   try {
     const y = state.viewYear;
     const m = state.viewMonth;
-    const { total } = getMonthStats(y, m);
+    const { total, feeTotal } = getMonthStats(y, m);
     const firstDay = new Date(y, m - 1, 1).getDay();
     const daysInMonth = new Date(y, m, 0).getDate();
     const rows = Math.ceil((firstDay + daysInMonth) / 7);
@@ -973,19 +1184,18 @@ async function captureCalendarImage() {
     ctx.textBaseline = "middle";
     ctx.fillText(`${y}년 ${m}월`, C.PADDING, topY + 42);
 
-    ctx.fillStyle = "#6b7280";
-    ctx.font = `700 22px ${C.FONT_FAMILY}`;
     ctx.textAlign = "right";
-    ctx.fillText("이번 달 총합", C.WIDTH - C.PADDING, topY + 18);
+    ctx.fillStyle = "#7a5490";
+    ctx.font = `900 36px ${C.FONT_FAMILY}`;
+    ctx.fillText(`1. 빨래 ${total.toLocaleString("ko-KR")}개`, C.WIDTH - C.PADDING, topY + 20);
 
-    ctx.fillStyle = "#1e3a8a";
-    ctx.font = `900 44px ${C.FONT_FAMILY}`;
-    ctx.fillText(`${total.toLocaleString("ko-KR")}개`, C.WIDTH - C.PADDING, topY + 62);
+    ctx.fillStyle = "#3a7a5c";
+    ctx.fillText(`2. 가사비 ${formatWon(feeTotal)}`, C.WIDTH - C.PADDING, topY + 72);
 
     if (hasPrice) {
-      ctx.fillStyle = "#059669";
+      ctx.fillStyle = "#374151";
       ctx.font = `800 24px ${C.FONT_FAMILY}`;
-      ctx.fillText(`예상 정산금 ${(total * state.unitPrice).toLocaleString("ko-KR")}원`, C.WIDTH - C.PADDING, topY + 104);
+      ctx.fillText(`예상 정산금 ${formatWon(total * state.unitPrice)}`, C.WIDTH - C.PADDING, topY + 118);
     }
 
     // 구분선
@@ -1041,14 +1251,28 @@ async function captureCalendarImage() {
       const count = Number(state.records[dateKey(y, m, d)] || 0);
       if (count > 0) {
         const badgeY = cellY + 56;
-        ctx.fillStyle = "#38bdf8";
+        ctx.fillStyle = "#b99bcb";
         ctx.fillRect(cellX + 14, badgeY, 6, 34);
 
-        ctx.fillStyle = "#111827";
+        ctx.fillStyle = "#7a5490";
         ctx.font = `800 26px ${C.FONT_FAMILY}`;
         ctx.textAlign = "left";
         ctx.textBaseline = "middle";
         ctx.fillText(`${count}개`, cellX + 28, badgeY + 18);
+      }
+
+      // 가사비 배지 (있는 날만)
+      const fee = Number(state.fees[dateKey(y, m, d)] || 0);
+      if (fee > 0) {
+        const feeY = cellY + 98;
+        ctx.fillStyle = "#8fc3a8";
+        ctx.fillRect(cellX + 14, feeY, 6, 34);
+
+        ctx.fillStyle = "#3a7a5c";
+        ctx.font = `800 24px ${C.FONT_FAMILY}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillText(shortWon(fee), cellX + 28, feeY + 18, colW - 32);
       }
     }
 
@@ -1083,8 +1307,9 @@ function renderAll() {
 
 function renderSummary() {
   document.getElementById("header-month-title").textContent = `${state.viewYear}년 ${state.viewMonth}월`;
-  const { total } = getMonthStats(state.viewYear, state.viewMonth);
-  document.getElementById("summary-total-rooms").textContent = total.toLocaleString("ko-KR");
+  const { total, feeTotal } = getMonthStats(state.viewYear, state.viewMonth);
+  document.getElementById("summary-total-rooms").textContent = `${total.toLocaleString("ko-KR")}개`;
+  document.getElementById("summary-total-fee").textContent = formatWon(feeTotal);
 
   const row = document.getElementById("summary-price-row");
   if (state.unitPrice > 0) {
@@ -1128,10 +1353,19 @@ function renderCalendar() {
       btn.appendChild(badge);
     }
 
+    const fee = Number(state.fees[key] || 0);
+    if (fee > 0) {
+      const feeBadge = document.createElement("div");
+      feeBadge.className = "room-badge fee";
+      feeBadge.textContent = shortWon(fee);
+      btn.appendChild(feeBadge);
+    }
+
     btn.addEventListener("click", () => {
       state.selectedDate = key;
       renderCalendar();
       renderInputPanel();
+      document.querySelector(".input-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
 
     grid.appendChild(btn);
@@ -1148,6 +1382,8 @@ function renderInputPanel() {
   const btnDel = document.getElementById("btn-clear-day");
 
   quickRow.innerHTML = "";
+  renderFeeRow();
+  document.getElementById("btn-done").disabled = !state.selectedDate;
 
   if (!state.selectedDate) {
     dot.className = "dot idle";
@@ -1195,6 +1431,116 @@ function renderInputPanel() {
     b.addEventListener("click", () => requestChangeCount(state.selectedDate, n));
     quickRow.appendChild(b);
   });
+}
+
+function renderFeeRow() {
+  const check = document.getElementById("btn-fee-check");
+  const fee = state.selectedDate ? Number(state.fees[state.selectedDate] || 0) : 0;
+  const on = fee > 0;
+  check.disabled = !state.selectedDate;
+  check.className = "fee-check" + (on ? " on" : "");
+  check.setAttribute("aria-checked", String(on));
+  document.getElementById("fee-check-label").textContent = on ? formatWon(fee) : `${shortWon(state.baseFee)}원 체크`;
+  document.getElementById("btn-fee-edit").disabled = !state.selectedDate;
+}
+
+// 가사비 저장: 체크하면 기본 금액, 해제하면 삭제
+function applyFee(key, amount) {
+  const safe = Math.max(0, Math.floor(amount));
+  if (safe === 0) delete state.fees[key];
+  else state.fees[key] = safe;
+  saveFeesLocal();
+  renderAll();
+  pushToSheet({ action: "setFee", date: key, amount: safe });
+}
+
+function toggleFee() {
+  const key = state.selectedDate;
+  if (!key) return;
+  const cur = Number(state.fees[key] || 0);
+  const { m, d } = parseKey(key);
+  if (cur === 0) {
+    applyFee(key, state.baseFee);
+    showToast(`가사비 ${formatWon(state.baseFee)}이 입력되었습니다.`);
+    return;
+  }
+  openConfirm(
+    "🗑",
+    "가사비를 지우시겠습니까?",
+    `${m}월 ${d}일 가사비 ${formatWon(cur)}을 지웁니다.\n빨래 개수는 그대로입니다.`,
+    "지우기",
+    "btn-red",
+    () => {
+      applyFee(key, 0);
+      showToast(`${m}월 ${d}일 가사비를 지웠습니다.`);
+    }
+  );
+}
+
+// 금액 입력: [만] [천] 두 칸 (예: 8만 5천원 = 85000)
+function setWonInputs(prefix, amount) {
+  const chun = Math.floor((amount % 10000) / 1000);
+  document.getElementById(`${prefix}-man`).value = Math.floor(amount / 10000);
+  document.getElementById(`${prefix}-chun`).value = chun > 0 ? chun : "";
+}
+
+// 잘못된 입력이면 null
+function parseWonInputs(prefix) {
+  const man = document.getElementById(`${prefix}-man`).value.trim();
+  const chun = document.getElementById(`${prefix}-chun`).value.trim();
+  if (!/^\d{0,2}$/.test(man) || !/^\d?$/.test(chun)) return null;
+  return Number(man) * 10000 + Number(chun) * 1000;
+}
+
+function readWonInputs(prefix) {
+  const n = parseWonInputs(prefix);
+  if (n === null) {
+    showToast("8만 5천원이면 만 칸에 8, 천 칸에 5를 넣어 주세요.");
+    return null;
+  }
+  if (n === 0) {
+    showToast("금액을 입력해 주세요.");
+    return null;
+  }
+  return n;
+}
+
+function updateFeePreview() {
+  const n = parseWonInputs("fee");
+  document.getElementById("fee-preview").textContent = n === null ? "금액을 확인해 주세요" : formatWon(n);
+}
+
+function openFeeModal() {
+  if (!state.selectedDate) return;
+  const { m, d } = parseKey(state.selectedDate);
+  document.getElementById("fee-modal-title").textContent = `${m}월 ${d}일 가사비 금액`;
+  setWonInputs("fee", Number(state.fees[state.selectedDate] || 0) || state.baseFee);
+  updateFeePreview();
+  document.getElementById("modal-fee").classList.remove("hidden");
+  document.getElementById("fee-man").select();
+}
+
+function saveFeeFromModal() {
+  const n = readWonInputs("fee");
+  if (n === null || !state.selectedDate) return;
+  if (n !== Number(state.fees[state.selectedDate] || 0)) applyFee(state.selectedDate, n);
+  document.getElementById("modal-fee").classList.add("hidden");
+  showToast(`가사비 ${formatWon(n)}으로 저장되었습니다.`);
+}
+
+function finishDay() {
+  const key = state.selectedDate;
+  if (!key) return;
+  const { m, d } = parseKey(key);
+  const count = Number(state.records[key] || 0);
+  const fee = Number(state.fees[key] || 0);
+  const parts = [];
+  if (count > 0) parts.push(`빨래 ${count}개`);
+  if (fee > 0) parts.push(`가사비 ${formatWon(fee)}`);
+  state.selectedDate = null;
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast(`${m}월 ${d}일: ${parts.length ? parts.join(" · ") : "기록 없음"}`);
 }
 
 // 9. 오터치 방지 확인 후 변경 + 시트 자동 전송
@@ -1268,28 +1614,12 @@ function closeConfirm() {
   document.getElementById("modal-confirm").classList.add("hidden");
 }
 
-// 11. 카톡 보고 생성
-function generateReport() {
-  const { total, list } = getMonthStats(state.viewYear, state.viewMonth);
-  const priceLine = state.unitPrice > 0 ? `\n예상 정산금: ${(total * state.unitPrice).toLocaleString("ko-KR")}원` : "";
-
-  if (state.reportMode === "simple") {
-    return `${state.viewMonth}월 총 ${total}개${priceLine}`;
-  }
-
-  const lines = [`[${state.viewMonth}월 방 개수 정리]`];
-  if (list.length === 0) lines.push("기록된 내역이 없습니다.");
-  else list.forEach((item) => lines.push(`${state.viewMonth}/${item.day}: ${item.count}개`));
-  lines.push("────────");
-  lines.push(`총 합계: ${total}개`);
-  if (state.unitPrice > 0) lines.push(`예상 정산금: ${(total * state.unitPrice).toLocaleString("ko-KR")}원`);
-  return lines.join("\n");
-}
-
-function updateReportUI() {
-  document.getElementById("tab-report-simple").className = "tab-btn" + (state.reportMode === "simple" ? " active" : "");
-  document.getElementById("tab-report-detail").className = "tab-btn" + (state.reportMode === "detail" ? " active" : "");
-  document.getElementById("report-preview-text").value = generateReport();
+function goToday() {
+  const n = new Date();
+  state.viewYear = n.getFullYear();
+  state.viewMonth = n.getMonth() + 1;
+  state.selectedDate = todayKey();
+  renderAll();
 }
 
 // 12. 이벤트 연결
@@ -1315,12 +1645,21 @@ function bindEvents() {
     renderAll();
   });
 
+  // 켜 둔 화면으로 돌아왔을 때 날짜가 바뀌었으면 오늘(새 달)로 자동 이동
+  let lastSeenDay = todayKey();
+  const moveIfNewDay = () => {
+    if (document.visibilityState === "hidden" || lastSeenDay === todayKey()) return;
+    lastSeenDay = todayKey();
+    const typing = document.querySelector(".modal-overlay:not(.hidden)");
+    if (!typing) goToday();
+    syncWithSheet(false);
+  };
+  document.addEventListener("visibilitychange", moveIfNewDay);
+  window.addEventListener("pageshow", moveIfNewDay);
+  window.addEventListener("focus", moveIfNewDay);
+
   document.getElementById("btn-today").addEventListener("click", () => {
-    const n = new Date();
-    state.viewYear = n.getFullYear();
-    state.viewMonth = n.getMonth() + 1;
-    state.selectedDate = todayKey();
-    renderAll();
+    goToday();
     showToast("오늘 날짜로 이동했습니다.");
   });
 
@@ -1340,24 +1679,32 @@ function bindEvents() {
     requestChangeCount(state.selectedDate, 0);
   });
 
-  // 보고 모달
-  document.getElementById("btn-open-report").addEventListener("click", () => {
-    updateReportUI();
-    document.getElementById("modal-report").classList.remove("hidden");
+  // 가사비
+  document.getElementById("btn-fee-check").addEventListener("click", toggleFee);
+  document.getElementById("btn-fee-edit").addEventListener("click", openFeeModal);
+  ["fee-man", "fee-chun"].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener("input", updateFeePreview);
+    el.addEventListener("focus", () => el.select());
+    el.addEventListener("keydown", (e) => { if (e.key === "Enter") saveFeeFromModal(); });
   });
-  document.getElementById("btn-close-report").addEventListener("click", () => {
-    document.getElementById("modal-report").classList.add("hidden");
+  ["base-fee-man", "base-fee-chun"].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener("focus", () => el.select());
   });
-  document.getElementById("tab-report-simple").addEventListener("click", () => {
-    state.reportMode = "simple";
-    updateReportUI();
+  document.getElementById("btn-save-fee").addEventListener("click", saveFeeFromModal);
+  document.getElementById("btn-close-fee").addEventListener("click", () => {
+    document.getElementById("modal-fee").classList.add("hidden");
   });
-  document.getElementById("tab-report-detail").addEventListener("click", () => {
-    state.reportMode = "detail";
-    updateReportUI();
-  });
-  document.getElementById("btn-copy-report").addEventListener("click", () => {
-    copyText(document.getElementById("report-preview-text").value, "복사 완료! 카톡에 붙여넣기 하세요");
+  document.getElementById("btn-done").addEventListener("click", finishDay);
+  document.getElementById("btn-save-base-fee").addEventListener("click", () => {
+    const n = readWonInputs("base-fee");
+    if (n === null) return;
+    state.baseFee = n;
+    saveFeesLocal();
+    renderInputPanel();
+    pushToSheet({ action: "setBaseFee", baseFee: n });
+    showToast(`기본 가사비 ${formatWon(n)}이 저장되었습니다.`);
   });
 
   // 초기화 모달
@@ -1373,12 +1720,14 @@ function bindEvents() {
     openConfirm(
       "🗑",
       `${y}년 ${m}월 초기화`,
-      `${y}년 ${m}월에 입력된 모든 기록을 지웁니다.`,
+      `${y}년 ${m}월에 입력된 빨래·가사비 기록을 모두 지웁니다.`,
       "지우기",
       "btn-red",
       () => {
         const prefix = `${y}-${pad2(m)}-`;
         Object.keys(state.records).forEach((k) => { if (k.startsWith(prefix)) delete state.records[k]; });
+        Object.keys(state.fees).forEach((k) => { if (k.startsWith(prefix)) delete state.fees[k]; });
+        saveFeesLocal();
         saveRecordsLocal();
         renderAll();
         pushToSheet({ action: "resetMonth", prefix });
@@ -1391,11 +1740,13 @@ function bindEvents() {
     openConfirm(
       "⚠️",
       "전체 기록 초기화",
-      "저장된 모든 달의 방 개수 기록을 지웁니다.\n이 작업은 되돌릴 수 없습니다.",
+      "저장된 모든 달의 빨래·가사비 기록을 지웁니다.\n이 작업은 되돌릴 수 없습니다.",
       "전체 삭제",
       "btn-red",
       () => {
         state.records = {};
+        state.fees = {};
+        saveFeesLocal();
         saveRecordsLocal();
         renderAll();
         pushToSheet({ action: "resetAll" });
@@ -1407,6 +1758,7 @@ function bindEvents() {
   // 설정 모달
   document.getElementById("btn-open-settings").addEventListener("click", () => {
     document.getElementById("input-unit-price").value = state.unitPrice > 0 ? state.unitPrice : "";
+    setWonInputs("base-fee", state.baseFee);
     document.getElementById("modal-settings").classList.remove("hidden");
   });
   document.getElementById("btn-close-settings").addEventListener("click", () => {
@@ -1424,7 +1776,7 @@ function bindEvents() {
   });
 
   document.getElementById("btn-backup-copy").addEventListener("click", () => {
-    copyText(JSON.stringify({ records: state.records, unitPrice: state.unitPrice }), "백업 코드가 복사되었습니다!");
+    copyText(JSON.stringify({ records: state.records, fees: state.fees, unitPrice: state.unitPrice, baseFee: state.baseFee }), "백업 코드가 복사되었습니다!");
   });
 
   document.getElementById("btn-restore-apply").addEventListener("click", () => {
@@ -1432,15 +1784,21 @@ function bindEvents() {
     if (!raw) { showToast("백업 코드를 먼저 붙여넣어 주세요."); return; }
     try {
       const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.records !== "object") throw new Error("invalid");
+      if (!parsed || !parsed.records || typeof parsed.records !== "object") throw new Error("invalid");
       state.records = parsed.records;
+      // 예전 백업 코드에는 가사비가 없으므로 그때는 지금 가사비를 유지
+      if (parsed.fees && typeof parsed.fees === "object") {
+        state.fees = parsed.fees;
+        if (parsed.baseFee > 0) state.baseFee = Math.floor(parsed.baseFee);
+        saveFeesLocal();
+      }
       if (typeof parsed.unitPrice === "number" && parsed.unitPrice >= 0) {
         state.unitPrice = Math.floor(parsed.unitPrice);
         savePriceLocal();
       }
       saveRecordsLocal();
       renderAll();
-      pushToSheet({ action: "replaceAll", records: state.records, unitPrice: state.unitPrice });
+      pushToSheet(fullPayload());
       document.getElementById("input-restore-json").value = "";
       document.getElementById("modal-settings").classList.add("hidden");
       showToast("기록이 복원되었습니다!");
@@ -1457,7 +1815,7 @@ function bindEvents() {
   });
 
   // 바깥 배경 클릭 닫기
-  ["modal-report", "modal-reset", "modal-settings", "modal-confirm"].forEach((id) => {
+  ["modal-fee", "modal-reset", "modal-settings", "modal-confirm"].forEach((id) => {
     document.getElementById(id).addEventListener("click", (e) => {
       if (e.target.id === id) {
         if (id === "modal-confirm") closeConfirm();
