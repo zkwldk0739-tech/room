@@ -591,7 +591,14 @@ header { padding: 5px 12px; }
 .icon-btn { height: 34px; }
 .summary-wrap { padding: 5px 10px; }
 .summary-card { padding: 6px 12px; border-radius: 12px; }
-.summary-line { margin-top: 0; }
+.summary-lines {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: 8px;
+}
+.summary-line { display: contents; }
 .capture-btn { padding: 9px 12px; }
 .summary-side { display: flex; flex-direction: column; gap: 4px; }
 .summary-side .capture-btn { padding: 6px 12px; }
@@ -601,12 +608,22 @@ header { padding: 5px 12px; }
 .price-row { margin-top: 4px; padding-top: 4px; }
 
 main { padding: 3px 8px 0; flex: none; }
-.weekdays { padding-bottom: 3px; }
-.calendar-grid { gap: 0 2px; padding-top: 1px; }
-.day-cell { min-height: 42px; padding: 1px; }
-.day-num { height: 21px; margin-bottom: 1px; }
-.room-badge { font-size: 13px; line-height: 1.1; }
-.room-badge.fee { font-size: 12px; letter-spacing: -0.8px; padding-left: 2px; margin-top: 1px; }
+.weekdays { padding-bottom: 3px; gap: 0 1px; }
+.calendar-grid { gap: 0 1px; padding-top: 1px; }
+.day-cell { min-height: 40px; padding: 1px 0; }
+.day-num { height: 20px; margin-bottom: 0; }
+/* 개수와 금액: 같은 글씨 크기, 같은 시작 위치, 칸 가운데 */
+.day-cell { align-items: center; }
+.day-badges { display: grid; gap: 1px; width: max-content; }
+.room-badge, .room-badge.fee {
+  width: auto;
+  margin: 0;
+  padding-left: 3px;
+  font-size: 13px;
+  line-height: 1.1;
+  letter-spacing: -0.5px;
+  overflow: visible;
+}
 
 .input-panel { padding: 3px 10px 4px; border-top-width: 1px; }
 .selected-info { margin-bottom: 4px; }
@@ -622,14 +639,15 @@ main { padding: 3px 8px 0; flex: none; }
   justify-content: center;
   line-height: 1;
 }
-.sub-row { gap: 6px; grid-template-columns: auto repeat(3, minmax(0, 1fr)); align-items: center; }
-.item-label { font-size: 16px; font-weight: 800; white-space: nowrap; margin-right: 4px; }
+.sub-row { gap: 6px; grid-template-columns: 66px repeat(3, minmax(0, 1fr)); align-items: center; }
+.item-label { display: flex; align-items: center; height: 100%; font-size: 16px; font-weight: 800; line-height: 1; white-space: nowrap; }
 .selected-info .btn-reset-open { margin-left: 0; }
 .selected-left { flex: 1; white-space: nowrap; }
 .sub-btn { padding: 0; height: 36px; }
-.fee-box { display: flex; align-items: center; gap: 8px; }
-.fee-box .item-head { margin: 0; white-space: nowrap; }
-.fee-box .fee-row { flex: 1; min-width: 0; }
+.fee-box { display: grid; grid-template-columns: 66px repeat(3, minmax(0, 1fr)); gap: 6px; align-items: center; }
+.fee-box .fee-row { display: contents; }
+.fee-box .fee-check { grid-column: span 2; line-height: 1; }
+.fee-box .fee-edit { height: 100%; padding: 0; }
 .fee-check { padding: 0 8px; height: 42px; gap: 8px; white-space: nowrap; border-radius: 12px; }
 .fee-check .box { width: 24px; height: 24px; font-size: 15px; }
 .fee-edit { padding: 0 10px; border-radius: 12px; }
@@ -638,7 +656,6 @@ main { padding: 3px 8px 0; flex: none; }
 @media (max-height: 760px) {
   header { padding: 3px 12px; }
   .summary-wrap, .summary-card { padding-top: 3px; padding-bottom: 3px; }
-  .day-cell { min-height: 40px; }
   .quick-btn { height: 37px; }
   .sub-btn { height: 33px; }
   .fee-check { height: 38px; }
@@ -665,9 +682,9 @@ main { padding: 3px 8px 0; flex: none; }
   <section class="summary-wrap">
     <div class="summary-card">
       <div class="summary-top">
-        <div>
-          <div class="summary-line c-laundry">1. 빨래 <strong id="summary-total-rooms">0개</strong></div>
-          <div class="summary-line c-fee">2. 가사비 <strong id="summary-total-fee">0원</strong></div>
+        <div class="summary-lines">
+          <div class="summary-line c-laundry"><span class="c-laundry">1. 빨래</span><strong class="c-laundry" id="summary-total-rooms">0개</strong></div>
+          <div class="summary-line c-fee"><span class="c-fee">2. 가사비</span><strong class="c-fee" id="summary-total-fee">0원</strong></div>
         </div>
         <div class="summary-side">
           <button id="btn-capture-calendar" class="capture-btn" type="button">📸 달력 캡처</button>
@@ -722,7 +739,7 @@ main { padding: 3px 8px 0; flex: none; }
     </div>
 
     <div class="item-box fee-box">
-      <div class="item-head"><span class="c-fee">2. 가사비</span></div>
+      <span class="item-label c-fee">2. 가사비</span>
       <div class="fee-row">
         <button id="btn-fee-check" class="fee-check" type="button" role="checkbox" aria-checked="false">
           <span class="box" aria-hidden="true">✓</span>
@@ -761,7 +778,7 @@ main { padding: 3px 8px 0; flex: none; }
       <h2>🗑 기록 초기화</h2>
       <button id="btn-close-reset" class="close-btn">✕</button>
     </div>
-    <p class="setting-desc" style="font-size:13px;margin-bottom:14px;">초기화할 범위를 선택해 주세요. 지운 기록은 되돌릴 수 없습니다.</p>
+    <p id="reset-desc" class="setting-desc" style="font-size:13px;margin-bottom:14px;"></p>
     <div style="display:grid;gap:8px;">
       <button id="btn-reset-month" class="full-btn btn-red">이번 달 기록만 지우기 (빨래·가사비)</button>
       <button id="btn-reset-all" class="full-btn btn-dark">전체 기록 모두 지우기 (빨래·가사비)</button>
@@ -892,6 +909,7 @@ const state = {
   records: {},
   fees: {},
   feesKnown: false,
+  archive: false,
   baseFee: CONFIG.DEFAULT_BASE_FEE,
   unitPrice: 0,
   confirmAction: null
@@ -1008,6 +1026,7 @@ async function runSync(showFeedback) {
     const res = await fetchWithTimeout(CONFIG.SYNC_API_URL, { method: "GET" });
     const data = await res.json();
     if (!data || !data.ok) throw new Error("조회 실패");
+    state.archive = data.archiveSupport === true;
 
     // 불러오는 동안 새로 입력했으면 화면 기록을 덮어쓰지 않음
     if (seq !== changeSeq) return;
@@ -1190,21 +1209,24 @@ async function captureCalendarImage() {
     ctx.textBaseline = "middle";
     ctx.fillText(`${y}년 ${m}월`, C.PADDING, topY + 42);
 
-    // 1번·2번 줄의 앞을 같은 위치에 맞춤 (가장 긴 줄이 오른쪽 끝에 닿게)
-    const laundryText = `1. 빨래 ${total.toLocaleString("ko-KR")}개`;
-    const feeText = `2. 가사비 ${formatWon(feeTotal)}`;
+    // 1번·2번 줄: 항목 이름과 숫자의 시작 위치를 각각 맞춤
     const priceText = `예상 정산금 ${formatWon(total * state.unitPrice)}`;
-    const bigFont = `900 36px ${C.FONT_FAMILY}`;
     const smallFont = `800 24px ${C.FONT_FAMILY}`;
     ctx.font = smallFont;
     const priceW = hasPrice ? ctx.measureText(priceText).width : 0;
-    ctx.font = bigFont;
-    const sumX = C.WIDTH - C.PADDING - Math.max(ctx.measureText(laundryText).width, ctx.measureText(feeText).width, priceW);
+    ctx.font = `900 36px ${C.FONT_FAMILY}`;
+    const laundryValue = `${total.toLocaleString("ko-KR")}개`;
+    const feeValue = formatWon(feeTotal);
+    const labelW = Math.max(ctx.measureText("1. 빨래").width, ctx.measureText("2. 가사비").width) + 14;
+    const valueW = Math.max(ctx.measureText(laundryValue).width, ctx.measureText(feeValue).width);
+    const sumX = C.WIDTH - C.PADDING - Math.max(labelW + valueW, priceW);
 
     ctx.fillStyle = "#7a5490";
-    ctx.fillText(laundryText, sumX, topY + 20);
+    ctx.fillText("1. 빨래", sumX, topY + 20);
+    ctx.fillText(laundryValue, sumX + labelW, topY + 20);
     ctx.fillStyle = "#3a7a5c";
-    ctx.fillText(feeText, sumX, topY + 72);
+    ctx.fillText("2. 가사비", sumX, topY + 72);
+    ctx.fillText(feeValue, sumX + labelW, topY + 72);
 
     if (hasPrice) {
       ctx.fillStyle = "#374151";
@@ -1257,37 +1279,28 @@ async function captureCalendarImage() {
       // 날짜 숫자
       ctx.fillStyle = c === 0 ? "#ef4444" : c === 6 ? "#2563eb" : "#1f2937";
       ctx.font = `800 26px ${C.FONT_FAMILY}`;
-      ctx.textAlign = "left";
+      ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillText(String(d), cellX + 14, cellY + 14);
+      ctx.fillText(String(d), cellX + colW / 2, cellY + 14);
 
-      // 방 개수 배지
+      // 개수·금액: 같은 글씨 크기, 같은 시작 위치, 칸 가운데
       const count = Number(state.records[dateKey(y, m, d)] || 0);
-      if (count > 0) {
-        const badgeY = cellY + 56;
-        ctx.fillStyle = "#b99bcb";
-        ctx.fillRect(cellX + 14, badgeY, 6, 34);
-
-        ctx.fillStyle = "#7a5490";
-        ctx.font = `800 26px ${C.FONT_FAMILY}`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText(`${count}개`, cellX + 28, badgeY + 18);
-      }
-
-      // 가사비 배지 (있는 날만)
       const fee = Number(state.fees[dateKey(y, m, d)] || 0);
-      if (fee > 0) {
-        const feeY = cellY + 98;
-        ctx.fillStyle = "#8fc3a8";
-        ctx.fillRect(cellX + 14, feeY, 6, 34);
+      const items = [];
+      if (count > 0) items.push({ text: `${count}개`, y: cellY + 56, bar: "#b99bcb", color: "#7a5490" });
+      if (fee > 0) items.push({ text: shortWon(fee), y: cellY + 98, bar: "#8fc3a8", color: "#3a7a5c" });
 
-        ctx.fillStyle = "#3a7a5c";
-        ctx.font = `800 24px ${C.FONT_FAMILY}`;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText(shortWon(fee), cellX + 28, feeY + 18, colW - 32);
-      }
+      ctx.font = `800 26px ${C.FONT_FAMILY}`;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const itemW = 14 + Math.max(0, ...items.map((it) => ctx.measureText(it.text).width));
+      const itemX = cellX + (colW - itemW) / 2;
+      items.forEach((it) => {
+        ctx.fillStyle = it.bar;
+        ctx.fillRect(itemX, it.y, 6, 34);
+        ctx.fillStyle = it.color;
+        ctx.fillText(it.text, itemX + 14, it.y + 18);
+      });
     }
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -1360,11 +1373,15 @@ function renderCalendar() {
     num.textContent = d;
     btn.appendChild(num);
 
+    const badges = document.createElement("div");
+    badges.className = "day-badges";
+    btn.appendChild(badges);
+
     if (count > 0) {
       const badge = document.createElement("div");
       badge.className = "room-badge";
       badge.textContent = `${count}개`;
-      btn.appendChild(badge);
+      badges.appendChild(badge);
     }
 
     const fee = Number(state.fees[key] || 0);
@@ -1372,7 +1389,7 @@ function renderCalendar() {
       const feeBadge = document.createElement("div");
       feeBadge.className = "room-badge fee";
       feeBadge.textContent = shortWon(fee);
-      btn.appendChild(feeBadge);
+      badges.appendChild(feeBadge);
     }
 
     btn.addEventListener("click", () => {
@@ -1722,7 +1739,11 @@ function bindEvents() {
   });
 
   // 초기화 모달
+  const archiveNote = () => state.archive
+    ? "구글 시트의 '지운기록' 탭에는 남습니다."
+    : "구글 시트에서도 함께 지워집니다.";
   document.getElementById("btn-open-reset").addEventListener("click", () => {
+    document.getElementById("reset-desc").textContent = `초기화할 범위를 선택해 주세요. ${archiveNote()}`;
     document.getElementById("modal-reset").classList.remove("hidden");
   });
   document.getElementById("btn-close-reset").addEventListener("click", () => {
@@ -1734,7 +1755,7 @@ function bindEvents() {
     openConfirm(
       "🗑",
       `${y}년 ${m}월 초기화`,
-      `${y}년 ${m}월에 입력된 빨래·가사비 기록을 모두 지웁니다.`,
+      `${y}년 ${m}월에 입력된 빨래·가사비 기록을 모두 지웁니다.\n${archiveNote()}`,
       "지우기",
       "btn-red",
       () => {
@@ -1754,7 +1775,7 @@ function bindEvents() {
     openConfirm(
       "⚠️",
       "전체 기록 초기화",
-      "저장된 모든 달의 빨래·가사비 기록을 지웁니다.\n이 작업은 되돌릴 수 없습니다.",
+      `저장된 모든 달의 빨래·가사비 기록을 지웁니다.\n${archiveNote()}`,
       "전체 삭제",
       "btn-red",
       () => {
