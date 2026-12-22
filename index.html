@@ -698,29 +698,6 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
 .btn-blue { background: var(--plum); }
 .btn-emerald { background: var(--green); }
 
-/* 초기화 직후 되돌리기 알림 */
-.undo-bar {
-  position: fixed;
-  left: 50%;
-  bottom: 16px;
-  transform: translateX(-50%);
-  z-index: 60;
-  width: min(94vw, 440px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 10px 10px 16px;
-  border-radius: 16px;
-  background: #2f2536;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-.undo-bar button { padding: 12px 16px; border-radius: 12px; background: #fff; color: var(--plum); font-size: 16px; font-weight: 900; white-space: nowrap; }
-.backup-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid #e5e7eb; font-size: 13px; font-weight: 700; line-height: 1.4; }
-.backup-row small { color: #6b7280; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -877,12 +854,6 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
     </div>
 
     <div class="setting-card">
-      <div class="setting-title">초기화 자동 백업</div>
-      <p class="setting-desc">초기화하면 직전 기록이 이 폰에 자동으로 백업됩니다 (최근 3번). 되돌려도 그 뒤에 새로 입력한 날짜는 그대로 둡니다.</p>
-      <div id="backup-list"></div>
-    </div>
-
-    <div class="setting-card">
       <div class="setting-title">데이터 백업 / 복원</div>
       <p class="setting-desc">구글 시트에 자동 백업되며, 필요 시 수동 복사도 가능합니다.</p>
       <button id="btn-backup-copy" class="full-btn btn-dark" style="margin-bottom:10px;">📤 전체 기록 백업 코드 복사</button>
@@ -905,12 +876,6 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
   </div>
 </div>
 
-<!-- 초기화 직후 되돌리기 -->
-<div id="undo-bar" class="undo-bar hidden">
-  <span id="undo-text">초기화했습니다.</span>
-  <button id="btn-undo" type="button">↩ 되돌리기</button>
-</div>
-
 <div id="toast" class="toast"></div>
 
 <script>
@@ -926,9 +891,6 @@ const CONFIG = {
   DIRTY_KEY: "hotel_room_calendar_dirty_v1",
   FEES_KEY: "hotel_room_calendar_fees_v1",
   BASE_FEE_KEY: "hotel_room_calendar_base_fee_v1",
-  BACKUPS_KEY: "hotel_room_calendar_reset_backups_v1",
-  MAX_BACKUPS: 3,
-  UNDO_MS: 20000,
   DEFAULT_BASE_FEE: 70000,
   QUICK_BUTTONS: [1, 2, 3, 4, 5],
   WEEKDAYS: ["일", "월", "화", "수", "목", "금", "토"],
@@ -1740,99 +1702,21 @@ function requestChangeCount(key, nextCount) {
   }
 }
 
-// 9-1. 초기화 자동 백업 / 되돌리기
-function loadBackups() {
-  try {
-    const list = JSON.parse(safeStorage.get(CONFIG.BACKUPS_KEY) || "[]");
-    return Array.isArray(list) ? list : [];
-  } catch (e) {
-    return [];
-  }
-}
-
-// test에 맞는 날짜만 지우고, 지운 것은 먼저 백업함
-function resetWithBackup(title, test, payload) {
-  const pick = (src) => Object.fromEntries(Object.entries(src).filter(([k]) => test(k)));
-  const records = pick(state.records);
-  const fees = pick(state.fees);
-  if (Object.keys(records).length + Object.keys(fees).length === 0) {
+// 9-1. 초기화 (지운 기록은 구글 시트의 '지운기록' 탭에 자동 저장됨)
+function resetRecords(title, test, payload) {
+  const recordKeys = Object.keys(state.records).filter(test);
+  const feeKeys = Object.keys(state.fees).filter(test);
+  if (recordKeys.length + feeKeys.length === 0) {
     showToast("지울 기록이 없습니다.");
     return;
   }
-  const backup = { id: Date.now(), title, records, fees };
-  safeStorage.set(CONFIG.BACKUPS_KEY, JSON.stringify([backup, ...loadBackups()].slice(0, CONFIG.MAX_BACKUPS)));
-
-  Object.keys(records).forEach((k) => delete state.records[k]);
-  Object.keys(fees).forEach((k) => delete state.fees[k]);
+  recordKeys.forEach((k) => delete state.records[k]);
+  feeKeys.forEach((k) => delete state.fees[k]);
   saveFeesLocal();
   saveRecordsLocal();
   renderAll();
   pushToSheet(payload);
-  showUndoBar(backup);
-}
-
-let undoTimer = null;
-function hideUndoBar() {
-  clearTimeout(undoTimer);
-  document.getElementById("undo-bar").classList.add("hidden");
-}
-
-function showUndoBar(backup) {
-  clearTimeout(undoTimer);
-  document.getElementById("undo-text").textContent = `${backup.title} 초기화했습니다.`;
-  document.getElementById("btn-undo").onclick = () => restoreBackup(backup);
-  document.getElementById("undo-bar").classList.remove("hidden");
-  undoTimer = setTimeout(hideUndoBar, CONFIG.UNDO_MS);
-}
-
-// 백업을 되살림. 초기화 뒤에 새로 입력한 날짜는 덮어쓰지 않음
-function restoreBackup(backup) {
-  state.records = { ...backup.records, ...state.records };
-  state.fees = { ...backup.fees, ...state.fees };
-  saveFeesLocal();
-  saveRecordsLocal();
-  hideUndoBar();
-  renderAll();
-  pushToSheet(fullPayload());
-  showToast(`${backup.title} 기록을 되돌렸습니다.`);
-}
-
-function renderBackupList() {
-  const box = document.getElementById("backup-list");
-  box.innerHTML = "";
-  const list = loadBackups();
-  if (list.length === 0) {
-    const empty = document.createElement("p");
-    empty.className = "setting-desc";
-    empty.style.margin = "0";
-    empty.textContent = "아직 백업이 없습니다.";
-    box.appendChild(empty);
-    return;
-  }
-  list.forEach((backup) => {
-    const row = document.createElement("div");
-    row.className = "backup-row";
-    const at = new Date(backup.id);
-    const count = Object.values(backup.records).reduce((a, b) => a + Number(b), 0);
-    const fee = Object.values(backup.fees).reduce((a, b) => a + Number(b), 0);
-    const text = document.createElement("div");
-    text.textContent = `${backup.title} · 빨래 ${count}개, 가사비 ${formatWon(fee)}`;
-    const when = document.createElement("small");
-    when.style.display = "block";
-    when.textContent = `${at.getMonth() + 1}월 ${at.getDate()}일 ${pad2(at.getHours())}:${pad2(at.getMinutes())}에 초기화`;
-    text.appendChild(when);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "small-btn btn-blue";
-    btn.style.whiteSpace = "nowrap";
-    btn.textContent = "되돌리기";
-    btn.addEventListener("click", () => {
-      document.getElementById("modal-settings").classList.add("hidden");
-      restoreBackup(backup);
-    });
-    row.append(text, btn);
-    box.appendChild(row);
-  });
+  showToast(`${title} 초기화했습니다.`);
 }
 
 // 10. 확인 모달 제어
@@ -1955,8 +1839,8 @@ function bindEvents() {
 
   // 초기화 모달
   const archiveNote = () => state.archive
-    ? "자동으로 백업되어 되돌릴 수 있고, 구글 시트의 '지운기록' 탭에도 남습니다."
-    : "이 폰에 자동으로 백업되어 되돌릴 수 있습니다.";
+    ? "지운 기록은 구글 시트의 '지운기록' 탭에 저장됩니다."
+    : "⚠️ 구글 시트에서도 함께 지워집니다.";
   document.getElementById("btn-open-reset").addEventListener("click", () => {
     document.getElementById("reset-desc").textContent = `초기화할 범위를 선택해 주세요. ${archiveNote()}`;
     document.getElementById("modal-reset").classList.remove("hidden");
@@ -1975,7 +1859,7 @@ function bindEvents() {
       "btn-red",
       () => {
         const prefix = `${y}-${pad2(m)}-`;
-        resetWithBackup(`${y}년 ${m}월`, (k) => k.startsWith(prefix), { action: "resetMonth", prefix });
+        resetRecords(`${y}년 ${m}월`, (k) => k.startsWith(prefix), { action: "resetMonth", prefix });
       }
     );
   });
@@ -1988,7 +1872,7 @@ function bindEvents() {
       "전체 삭제",
       "btn-red",
       () => {
-        resetWithBackup("전체 기록", () => true, { action: "resetAll" });
+        resetRecords("전체 기록", () => true, { action: "resetAll" });
       }
     );
   });
@@ -1997,7 +1881,6 @@ function bindEvents() {
   document.getElementById("btn-open-settings").addEventListener("click", () => {
     document.getElementById("input-unit-price").value = state.unitPrice > 0 ? state.unitPrice : "";
     setWonInputs("base-fee", state.baseFee);
-    renderBackupList();
     document.getElementById("modal-settings").classList.remove("hidden");
   });
   document.getElementById("btn-close-settings").addEventListener("click", () => {
