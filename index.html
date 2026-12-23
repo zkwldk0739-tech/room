@@ -738,10 +738,6 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
 .totals-sum { min-height: 46px; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); font-size: 19px; font-weight: 900; }
 .totals-sum span:first-child { color: #111827; }
 .totals-hint { margin: 6px 0 0; font-size: 13px; color: #6b7280; text-align: center; }
-.base-fee-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; font-weight: 700; color: #6b7280; display: flex; align-items: center; justify-content: space-between; gap: 10px; white-space: nowrap; }
-.base-fee-box .price-input-row { gap: 4px; }
-.base-fee-box .won-input { flex: none; width: 40px; padding: 6px 2px; font-size: 16px; border-width: 1px; }
-.base-fee-box .won-unit { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -882,17 +878,6 @@ main { padding: 0 8px; flex: 1 0 auto; display: flex; flex-direction: column; }
     <div class="totals-row totals-head"><span></span><span class="c-laundry">빨래</span><span class="c-fee">가사비</span></div>
     <div id="totals-list"></div>
     <p id="totals-hint" class="totals-hint">달을 누르면 그 달 달력으로 이동합니다.</p>
-
-    <div class="base-fee-box">
-      <span>기본 가사비</span>
-      <div class="price-input-row">
-        <input id="base-fee-man" class="won-input" type="text" inputmode="numeric" autocomplete="off" aria-label="기본 가사비 만 단위" placeholder="0" />
-        <span class="won-unit">만</span>
-        <input id="base-fee-chun" class="won-input" type="text" inputmode="numeric" autocomplete="off" aria-label="기본 가사비 천 단위" placeholder="0" />
-        <span class="won-unit">천원</span>
-        <button id="btn-save-base-fee" class="small-btn btn-light">저장</button>
-      </div>
-    </div>
   </div>
 </div>
 
@@ -1877,25 +1862,11 @@ function bindEvents() {
     el.addEventListener("focus", () => el.select());
     el.addEventListener("keydown", (e) => { if (e.key === "Enter") saveFeeFromModal(); });
   });
-  ["base-fee-man", "base-fee-chun"].forEach((id) => {
-    const el = document.getElementById(id);
-    el.addEventListener("focus", () => el.select());
-  });
   document.getElementById("btn-save-fee").addEventListener("click", saveFeeFromModal);
   document.getElementById("btn-close-fee").addEventListener("click", () => {
     document.getElementById("modal-fee").classList.add("hidden");
   });
   document.getElementById("btn-done").addEventListener("click", finishDay);
-  document.getElementById("btn-save-base-fee").addEventListener("click", () => {
-    const n = readWonInputs("base-fee");
-    if (n === null) return;
-    state.baseFee = n;
-    saveFeesLocal();
-    renderInputPanel();
-    pushToSheet({ action: "setBaseFee", baseFee: n });
-    showToast(`기본 가사비 ${formatWon(n)}이 저장되었습니다.`);
-  });
-
   // 초기화 모달
   const archiveNote = () => state.archive
     ? "달력에서만 지워지고, 구글 시트 백업에는 남습니다."
@@ -1939,7 +1910,6 @@ function bindEvents() {
   // 월별 합계 모달
   const closeTotals = () => document.getElementById("modal-totals").classList.add("hidden");
   document.getElementById("btn-open-totals").addEventListener("click", () => {
-    setWonInputs("base-fee", state.baseFee);
     renderTotals(state.viewYear);
     document.getElementById("modal-totals").classList.remove("hidden");
   });
